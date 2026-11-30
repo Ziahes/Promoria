@@ -10,7 +10,9 @@ public sealed record VideoFormat(
     float TextTop, float TextSize, float TextSizeAlone, float TextGap,
     float ImageMargin, float BottomMargin, float OutroLogoSize)
 {
-    public static VideoFormat Vertical { get; } = new("9:16", 1080, 1920, 150, 88, 54, 300, 80, 104, 60, 40, 110, 320);
+    // Vertical keeps clear of what TikTok, Reels and Shorts draw on top: tabs at the top, buttons on the right
+    // and the description at the bottom.
+    public static VideoFormat Vertical { get; } = new("9:16", 1080, 1920, 230, 80, 50, 360, 76, 100, 50, 110, 400, 300);
     public static VideoFormat Square { get; } = new("1:1", 1080, 1080, 90, 64, 42, 170, 62, 88, 40, 60, 60, 240);
     public static VideoFormat Wide { get; } = new("16:9", 1920, 1080, 80, 60, 40, 145, 62, 96, 36, 160, 50, 240);
 
@@ -46,7 +48,7 @@ public sealed record SceneContent(string? ImagePath, string Text, double Duratio
 
 /// <summary>Everything one video shows.</summary>
 public sealed record VideoContent(
-    VideoFormat Format, string Style, string Transition,
+    VideoFormat Format, string Style, string Transition, bool DeviceFrame, bool Highlight,
     string AppName, string AccentColor, string? LogoPath, string Link, IReadOnlyList<SceneContent> Scenes)
 {
     public double TotalSeconds => Scenes.Sum(s => s.Duration);
@@ -55,6 +57,8 @@ public sealed record VideoContent(
         VideoFormat.FromId(project.Format),
         project.Style,
         project.Transition,
+        project.DeviceFrame,
+        project.Highlight,
         project.AppName.Trim(),
         project.AccentColor,
         project.LogoPath,
@@ -117,6 +121,8 @@ public sealed class FrameDrawer(BitmapCache cache)
     private SKColor _textColor = SKColors.White;
     private SKColor _accent;
     private string _style = VideoStyles.Modern;
+    private bool _deviceFrame;
+    private bool _highlight;
 
     /// <summary>Draws one frame. <paramref name="sceneIndex"/> can be -1 to draw only the background.</summary>
     public void Draw(SKCanvas canvas, VideoContent video, int sceneIndex, double time)
@@ -124,6 +130,8 @@ public sealed class FrameDrawer(BitmapCache cache)
         var f = video.Format;
         _accent = SKColor.TryParse(video.AccentColor, out var parsed) ? parsed : new SKColor(0x8B, 0x5C, 0xF6);
         _style = video.Style;
+        _deviceFrame = video.DeviceFrame;
+        _highlight = video.Highlight;
         (_typeface, _textColor) = _style switch
         {
             VideoStyles.Minimal => (SemiBold, new SKColor(0x17, 0x14, 0x1F)),
@@ -207,9 +215,9 @@ public sealed class FrameDrawer(BitmapCache cache)
         if (!string.IsNullOrWhiteSpace(scene.Text))
         {
             var size = image is null ? f.TextSizeAlone : f.TextSize;
-            var lines = Wrap(scene.Text, size, f.Width - SideMargin * 2);
+            var lines = Wrap(scene.Text, size, TextWidth(f));
             var lineHeight = size * 1.18f;
-            var top = image is null ? (f.Height - lines.Count * lineHeight) / 2 : f.TextTop;
+            var top = image is null ? SafeMiddle(f) - lines.Count * lineHeight / 2 : f.TextTop;
 
             var p = EaseOut(Progress(t, 0.1f, 0.5f));
             var y = top + (1 - p) * 40;
@@ -223,7 +231,11 @@ public sealed class FrameDrawer(BitmapCache cache)
         {
             var top = textBottom + f.TextGap;
             var box = new SKRect(f.ImageMargin, top, f.Width - f.ImageMargin, f.Height - f.BottomMargin);
-            DrawScreenshot(canvas, image, box, scene.Focus, t, duration);
+
+            // When the window grows it may leave the video at the sides and bottom, but never covers the caption or header.
+            var hasText = !string.IsNullOrWhiteSpace(scene.Text);
+            var visible = new SKRect(0, hasText ? textBottom + f.TextGap * 0.4f : f.HeaderY + f.LogoSize * 0.6f, f.Width, f.Height);
+            DrawScreenshot(canvas, image, box, visible, scene.Focus, t, duration);
         }
     }
 
@@ -235,7 +247,7 @@ public sealed class FrameDrawer(BitmapCache cache)
         const float linkSize = 42;
 
         var logoSize = logo is null ? 0 : f.OutroLogoSize;
-        List<string> lines = string.IsNullOrWhiteSpace(scene.Text) ? [] : Wrap(scene.Text, textSize, f.Width - SideMargin * 2);
+        List<string> lines = string.IsNullOrWhiteSpace(scene.Text) ? [] : Wrap(scene.Text, textSize, TextWidth(f));
         var hasName = video.AppName.Length > 0;
         var hasLink = video.Link.Length > 0;
 
@@ -244,7 +256,7 @@ public sealed class FrameDrawer(BitmapCache cache)
             + (hasName ? (logoSize > 0 ? 50 : 0) + nameSize : 0)
             + (lines.Count > 0 ? 36 + lines.Count * textSize * 1.2f : 0)
             + (hasLink ? 56 + linkSize + 40 : 0);
-        var y = (f.Height - height) / 2;
+        var y = SafeMiddle(f) - height / 2;
 
         if (logo is not null)
         {
@@ -366,49 +378,179 @@ public sealed class FrameDrawer(BitmapCache cache)
     }
 
     /// <summary>
-    /// Shows the whole screenshot first, then moves the camera to the focus area, which grows to fill the space.
-    /// Without a focus area the camera drifts slowly into the center.
+    /// Shows the whole window first; then the camera moves in: the window keeps its shape and grows until the
+    /// focus area fills the space, centered. Without a focus area the window grows slowly a little.
     /// </summary>
-    private void DrawScreenshot(SKCanvas canvas, SKBitmap image, SKRect box, FocusArea? focus, float t, float duration)
+    private void DrawScreenshot(SKCanvas canvas, SKBitmap image, SKRect box, SKRect visible, FocusArea? focus, float t, float duration)
     {
-        var full = new SKRect(0, 0, image.Width, image.Height);
-        SKRect source;
+        const float maxZoom = 3;
+
+        // With the laptop frame the screen is smaller, so the whole laptop fits where the window would go.
+        var fitBox = _deviceFrame ? ScaleAround(box, 0.82f) : box;
+        var whole = Fit(new SKRect(0, 0, image.Width, image.Height), fitBox);
+
+        // With the highlight on, the camera waits a little so the highlight can be seen first.
+        var zoomStart = _highlight ? Math.Min(1.4f, duration * 0.35f) : Math.Min(0.7f, duration * 0.25f);
+        var zoomLength = Math.Min(1.1f, duration * 0.4f);
+        float scale;
+        SKPoint anchor, target;
 
         if (focus is not null)
         {
-            var target = SKRect.Create(
-                (float)(focus.X * image.Width), (float)(focus.Y * image.Height),
-                (float)(focus.Width * image.Width), (float)(focus.Height * image.Height));
-            var zoomStart = Math.Min(0.7f, duration * 0.25f);
-            var zoomLength = Math.Min(1.1f, duration * 0.4f);
-            source = Lerp(full, target, EaseInOut(Progress(t, zoomStart, zoomLength)));
+            var area = SKRect.Create(
+                whole.Left + (float)focus.X * whole.Width, whole.Top + (float)focus.Y * whole.Height,
+                (float)focus.Width * whole.Width, (float)focus.Height * whole.Height);
+            var fill = Math.Clamp(Math.Min(box.Width / area.Width, box.Height / area.Height), 1, maxZoom);
+            var e = EaseInOut(Progress(t, zoomStart, zoomLength));
+
+            scale = 1 + (fill - 1) * e;
+            anchor = new SKPoint(area.MidX, area.MidY);
+            target = new SKPoint(anchor.X + (box.MidX - anchor.X) * e, anchor.Y + (box.MidY - anchor.Y) * e);
         }
         else
         {
-            var drift = 0.06f * Math.Clamp(t / duration, 0, 1);
-            source = SKRect.Inflate(full, -full.Width * drift / 2, -full.Height * drift / 2);
+            scale = 1 + 0.05f * Math.Clamp(t / duration, 0, 1);
+            anchor = target = new SKPoint(whole.MidX, whole.MidY);
         }
 
+        // The anchor point of the window moves to the target while everything around it scales.
         var p = EaseOut(Progress(t, 0.25f, 0.6f));
-        var dest = Fit(source, box);
-        dest.Offset(0, (1 - p) * 60);
-        var shape = new SKRoundRect(dest, 28);
+        var dest = SKRect.Create(
+            target.X - (anchor.X - whole.Left) * scale,
+            target.Y - (anchor.Y - whole.Top) * scale + (1 - p) * 60,
+            whole.Width * scale,
+            whole.Height * scale);
 
+        canvas.Save();
+        canvas.ClipRect(visible);
+
+        if (_deviceFrame)
+        {
+            DrawLaptop(canvas, image, dest, scale, p);
+        }
+        else
+        {
+            var radius = 28 * scale;
+            DrawShadowOrGlow(canvas, new SKRoundRect(dest, radius), p);
+            DrawRounded(canvas, image, new SKRect(0, 0, image.Width, image.Height), dest, radius, (byte)(255 * p));
+        }
+
+        if (_highlight && focus is not null)
+            DrawHighlight(canvas, dest, focus, scale, t, zoomStart, zoomLength);
+
+        canvas.Restore();
+    }
+
+    private void DrawShadowOrGlow(SKCanvas canvas, SKRoundRect shape, float opacity)
+    {
         if (_style == VideoStyles.Neon)
         {
-            DrawGlow(canvas, shape, p);
-        }
-        else
-        {
-            using var shadow = new SKPaint
-            {
-                Color = SKColors.Black.WithAlpha((byte)((_style == VideoStyles.Minimal ? 70 : 200) * p)),
-                ImageFilter = SKImageFilter.CreateBlur(36, 36),
-            };
-            canvas.DrawRoundRect(new SKRoundRect(SKRect.Create(dest.Left, dest.Top + 24, dest.Width, dest.Height), 28), shadow);
+            DrawGlow(canvas, shape, opacity);
+            return;
         }
 
-        DrawRounded(canvas, image, source, dest, 28, (byte)(255 * p));
+        var rect = shape.Rect;
+        using var shadow = new SKPaint
+        {
+            Color = SKColors.Black.WithAlpha((byte)((_style == VideoStyles.Minimal ? 70 : 200) * opacity)),
+            ImageFilter = SKImageFilter.CreateBlur(36, 36),
+        };
+        canvas.DrawRoundRect(new SKRoundRect(SKRect.Create(rect.Left, rect.Top + 24, rect.Width, rect.Height), shape.Radii[0].X), shadow);
+    }
+
+    /// <summary>The screenshot as the screen of a laptop: dark bezel around it and a silver base below.</summary>
+    private void DrawLaptop(SKCanvas canvas, SKBitmap image, SKRect screen, float scale, float opacity)
+    {
+        var bezel = screen.Width * 0.022f;
+        var lid = new SKRect(screen.Left - bezel, screen.Top - bezel * 1.3f, screen.Right + bezel, screen.Bottom + bezel);
+        var baseHeight = screen.Width * 0.03f;
+        var baseWidth = lid.Width * 1.14f;
+        var deck = SKRect.Create(lid.MidX - baseWidth / 2, lid.Bottom, baseWidth, baseHeight);
+        var alpha = (byte)(255 * opacity);
+
+        // Shadow under the whole laptop.
+        DrawShadowOrGlow(canvas, new SKRoundRect(new SKRect(lid.Left, lid.Top, lid.Right, deck.Bottom), bezel * 1.4f), opacity);
+
+        // Base: brushed aluminium with a notch to open the lid.
+        using (var basePaint = new SKPaint
+        {
+            IsAntialias = true,
+            Shader = SKShader.CreateLinearGradient(new SKPoint(0, deck.Top), new SKPoint(0, deck.Bottom),
+                [new SKColor(0xE2, 0xE4, 0xE9, alpha), new SKColor(0x8F, 0x94, 0x9E, alpha)], SKShaderTileMode.Clamp),
+        })
+        {
+            var rounded = new SKRoundRect(deck);
+            rounded.SetRectRadii(deck, [new SKPoint(2, 2), new SKPoint(2, 2), new SKPoint(baseHeight, baseHeight), new SKPoint(baseHeight, baseHeight)]);
+            canvas.DrawRoundRect(rounded, basePaint);
+        }
+
+        using (var notch = new SKPaint { IsAntialias = true, Color = new SKColor(0x70, 0x74, 0x7D, alpha) })
+        {
+            var width = deck.Width * 0.12f;
+            canvas.DrawRoundRect(new SKRoundRect(SKRect.Create(deck.MidX - width / 2, deck.Top, width, baseHeight * 0.35f), baseHeight * 0.3f), notch);
+        }
+
+        // Lid with its bezel and a thin edge.
+        using (var lidPaint = new SKPaint { IsAntialias = true, Color = new SKColor(0x15, 0x15, 0x19, alpha) })
+            canvas.DrawRoundRect(new SKRoundRect(lid, bezel * 1.2f), lidPaint);
+        using (var edge = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = Math.Max(1, 1.5f * scale),
+            Color = new SKColor(0x45, 0x45, 0x4E, alpha),
+        })
+        {
+            canvas.DrawRoundRect(new SKRoundRect(lid, bezel * 1.2f), edge);
+        }
+
+        DrawRounded(canvas, image, new SKRect(0, 0, image.Width, image.Height), screen, 4 * scale, alpha);
+    }
+
+    /// <summary>
+    /// A glowing frame around the focus area that pulses while the whole window is visible, with the rest a little
+    /// darker, and fades out as the camera zooms in.
+    /// </summary>
+    private void DrawHighlight(SKCanvas canvas, SKRect dest, FocusArea focus, float scale, float t, float zoomStart, float zoomLength)
+    {
+        var show = Progress(t, 0.35f, 0.3f) * (1 - Progress(t, zoomStart + zoomLength * 0.25f, zoomLength * 0.4f));
+        if (show <= 0)
+            return;
+
+        var pulse = 1 + 0.5f * MathF.Sin(t * MathF.PI * 2.6f);
+        var pad = (8 + 4 * pulse) * scale;
+        var area = SKRect.Create(
+            dest.Left + (float)focus.X * dest.Width - pad, dest.Top + (float)focus.Y * dest.Height - pad,
+            (float)focus.Width * dest.Width + pad * 2, (float)focus.Height * dest.Height + pad * 2);
+        var ring = new SKRoundRect(area, 14 * scale);
+
+        // Spotlight: everything else on the screenshot gets darker.
+        canvas.Save();
+        canvas.ClipRoundRect(ring, SKClipOperation.Difference, true);
+        using (var dim = new SKPaint { Color = SKColors.Black.WithAlpha((byte)(110 * show)) })
+            canvas.DrawRect(dest, dim);
+        canvas.Restore();
+
+        using (var glow = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 12 * scale,
+            Color = _accent.WithAlpha((byte)(170 * show)),
+            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 14 * scale),
+        })
+        {
+            canvas.DrawRoundRect(ring, glow);
+        }
+
+        using var line = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 5 * scale,
+            Color = _accent.WithAlpha((byte)(255 * show)),
+        };
+        canvas.DrawRoundRect(ring, line);
     }
 
     /// <summary>Neon outline: a blurred ring in the accent color around the shape.</summary>
@@ -477,8 +619,17 @@ public sealed class FrameDrawer(BitmapCache cache)
         return lines;
     }
 
+    /// <summary>Text never gets closer to the sides than the screenshots do.</summary>
+    private static float TextWidth(VideoFormat f) => f.Width - Math.Max(SideMargin, f.ImageMargin) * 2;
+
+    /// <summary>Middle of the area apps do not cover: between the header and the bottom margin.</summary>
+    private static float SafeMiddle(VideoFormat f) => (f.HeaderY - f.LogoSize / 2 + f.Height - f.BottomMargin) / 2;
+
     private static SKTypeface Typeface(string family, SKFontStyleWeight weight) =>
         SKTypeface.FromFamilyName(family, weight, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright) ?? SKTypeface.Default;
+
+    private static SKRect ScaleAround(SKRect rect, float factor) =>
+        SKRect.Create(rect.MidX - rect.Width * factor / 2, rect.MidY - rect.Height * factor / 2, rect.Width * factor, rect.Height * factor);
 
     /// <summary>Largest rectangle with the shape of <paramref name="source"/> that fits in <paramref name="box"/>, centered.</summary>
     private static SKRect Fit(SKRect source, SKRect box)
@@ -488,12 +639,6 @@ public sealed class FrameDrawer(BitmapCache cache)
         var height = source.Height * scale;
         return SKRect.Create(box.MidX - width / 2, box.MidY - height / 2, width, height);
     }
-
-    private static SKRect Lerp(SKRect a, SKRect b, float p) => new(
-        a.Left + (b.Left - a.Left) * p,
-        a.Top + (b.Top - a.Top) * p,
-        a.Right + (b.Right - a.Right) * p,
-        a.Bottom + (b.Bottom - a.Bottom) * p);
 
     private static float Progress(float t, float start, float length) =>
         length <= 0 ? 1 : Math.Clamp((t - start) / length, 0, 1);

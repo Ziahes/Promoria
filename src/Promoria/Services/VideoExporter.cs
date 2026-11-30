@@ -16,6 +16,7 @@ public static class VideoExporter
     public static async Task ExportAsync(
         VideoContent video,
         string? musicPath,
+        string? voicePath,
         string outputPath,
         IProgress<double> progress,
         CancellationToken cancellationToken)
@@ -25,7 +26,7 @@ public static class VideoExporter
         var totalFrames = frameCounts.Sum();
         var totalSeconds = totalFrames / (double)Fps;
 
-        using var process = StartFfmpeg(video.Format, musicPath, totalSeconds, outputPath);
+        using var process = StartFfmpeg(video.Format, musicPath, voicePath, totalSeconds, outputPath);
         var errors = new Queue<string>();
         process.ErrorDataReceived += (_, e) =>
         {
@@ -86,7 +87,7 @@ public static class VideoExporter
         }
     }
 
-    private static Process StartFfmpeg(VideoFormat format, string? musicPath, double totalSeconds, string outputPath)
+    private static Process StartFfmpeg(VideoFormat format, string? musicPath, string? voicePath, double totalSeconds, string outputPath)
     {
         var start = new ProcessStartInfo(FindFfmpeg())
         {
@@ -102,13 +103,35 @@ public static class VideoExporter
             args.Add(arg);
 
         var hasMusic = !string.IsNullOrEmpty(musicPath) && File.Exists(musicPath);
+        var hasVoice = !string.IsNullOrEmpty(voicePath) && File.Exists(voicePath);
+        var fadeOut = FormattableString.Invariant($"afade=t=out:st={Math.Max(0, totalSeconds - 1.5):0.###}:d=1.5");
+
+        // The music loops if it is shorter than the video and fades out at the end; under a voice it plays quieter.
+        // The voice track is padded with silence so the audio never ends before the picture.
+        string? audioGraph = null;
         if (hasMusic)
         {
-            // The music loops if it is shorter than the video and fades out at the end.
-            foreach (var arg in new[] { "-stream_loop", "-1", "-i", musicPath!, "-map", "0:v", "-map", "1:a",
-                         "-c:a", "aac", "-b:a", "192k",
-                         "-af", FormattableString.Invariant($"afade=t=out:st={Math.Max(0, totalSeconds - 1.5):0.###}:d=1.5"),
-                         "-shortest" })
+            foreach (var arg in new[] { "-stream_loop", "-1", "-i", musicPath! })
+                args.Add(arg);
+        }
+
+        if (hasVoice)
+        {
+            args.Add("-i");
+            args.Add(voicePath!);
+        }
+
+        if (hasMusic && hasVoice)
+            audioGraph = $"[1:a]volume=0.25,{fadeOut}[m];[2:a]apad[v];[m][v]amix=inputs=2:duration=first:normalize=0[a]";
+        else if (hasMusic)
+            audioGraph = $"[1:a]{fadeOut}[a]";
+        else if (hasVoice)
+            audioGraph = "[1:a]apad[a]";
+
+        if (audioGraph is not null)
+        {
+            foreach (var arg in new[] { "-filter_complex", audioGraph, "-map", "0:v", "-map", "[a]",
+                         "-c:a", "aac", "-b:a", "192k", "-shortest" })
                 args.Add(arg);
         }
 

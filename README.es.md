@@ -25,15 +25,21 @@ anima cada escena y exporta el MP4. Sin editor de vídeo ni línea de tiempo.
 - 🎨 **Cuatro estilos**: Moderno, Minimal claro, Neón y Degradado, cada uno con sus colores y su tipografía.
 - 🎞️ **Transiciones** entre escenas: fundido, deslizar, zoom o corte.
 - 🏁 **Escena final** con tu logo, el nombre de la app, una llamada a la acción y tu enlace de descarga.
-- 🔍 **Zona de enfoque**: marca la parte importante de una captura y la cámara se acerca a ella, para que las pantallas anchas se lean bien en el móvil.
-- 📸 **Capturar ventana**: elige cualquier ventana abierta y Promoria hace la captura por ti, aunque haya otras ventanas encima.
-- 👀 **Vista previa en directo**: ve cada escena mientras editas y reproduce el vídeo entero antes de exportar.
+- 🗣️ **Voz natural**: los textos leídos por voces naturales que funcionan en tu PC (Kokoro), o por voces de Gemini con tu clave. Escúchalas en la vista previa.
+- 🔍 **Zona de enfoque**: marca la parte importante de una captura y la cámara se acerca a ella, haciendo crecer la ventana entera, para que las pantallas anchas se lean bien en el móvil.
+- ✨ **Resaltado**: un recuadro brillante marca la zona de enfoque antes de que la cámara se acerque.
+- 💻 **Marco de portátil**: muestra tus capturas en la pantalla de un portátil.
+- 📸 **Modo captura**: trabaja en tu app y pulsa Ctrl+Alt+P en cada pantalla que quieras; cada captura es una escena.
+- 📦 **Todos los formatos a la vez**: exporta el vídeo vertical, el cuadrado y el horizontal de una sola vez.
+- 📱 **Pensado para TikTok**: el vídeo vertical deja libre lo que tapan los botones y textos de las apps.
+- 👀 **Editor con vista previa grande**: las escenas a la izquierda, el vídeo en el centro y todos los ajustes a la derecha.
 - 🎨 **Color desde tu logo**: elige tu logo y el vídeo toma su color principal.
 - 🎵 **Música de fondo** que se repite si hace falta y se desvanece al final.
 - 🖱️ **Arrastrar y soltar** capturas o un proyecto en la ventana, y reordenar escenas arrastrándolas.
 - 💾 **Proyectos**: guárdalo todo en un archivo `.promoria`, junto a tus imágenes, y exporta un vídeo nuevo cuando tu app cambie. Promoria avisa antes de perder cambios sin guardar.
 - ⬆️ **Actualizaciones desde la app**: busca una versión nueva e instálala sin salir de Promoria.
 - 🔐 **Tus claves, seguras**: las claves de API se guardan cifradas para tu usuario de Windows.
+- ⌨️ **Atajos de teclado**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E y Ctrl+Alt+P.
 - 🌍 **Interfaz en inglés y español**, cambiable desde Ajustes.
 - 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.
 
@@ -73,8 +79,8 @@ Para crear la versión portable de Windows:
 dotnet publish src/Promoria -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish/win-x64
 ```
 
-La carpeta `runtimes` junto a `Promoria.exe` contiene el motor de la IA local y debe distribuirse con él,
-junto con `ffmpeg.exe`.
+La carpeta `runtimes` junto a `Promoria.exe` contiene el motor de la IA local y la carpeta `voices` las voces;
+las dos deben distribuirse con él, junto con `ffmpeg.exe`.
 
 Para crear el instalador, publica primero, copia `ffmpeg.exe` en `publish/win-x64` y compila el script con
 [Inno Setup 6](https://jrsoftware.org/isinfo.php):
@@ -103,7 +109,7 @@ Promoria/
 ## 💾 Dónde se guardan los datos
 
 - Ajustes: `%APPDATA%\Promoria\settings.json` (idioma, servicio de IA y tus claves de API cifradas).
-- Modelo de IA local: `%LOCALAPPDATA%\Promoria\models\`.
+- Modelos de IA y de voz: `%LOCALAPPDATA%\Promoria\models\`.
 - Capturas de ventanas: `Imágenes\Promoria\`.
 
 Tus proyectos y vídeos se guardan donde tú elijas.
@@ -113,6 +119,7 @@ Tus proyectos y vídeos se guardan donde tú elijas.
 - Codificación de vídeo con [FFmpeg](https://ffmpeg.org) (GPL-3.0), incluido como programa aparte.
 - IA local con [LLamaSharp](https://github.com/SciSharp/LLamaSharp) y [llama.cpp](https://github.com/ggml-org/llama.cpp),
   usando [Qwen3 4B Instruct](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) (Apache-2.0).
+- Voces naturales con [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) mediante [KokoroSharp](https://github.com/Lyrcaxis/KokoroSharp).
 - Dibujo con [SkiaSharp](https://github.com/mono/SkiaSharp), interfaz hecha con [Avalonia](https://avaloniaui.net).
 - Más detalles en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

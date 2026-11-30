@@ -66,8 +66,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [CustomMessages]
-english.DeleteData=Do you also want to delete your settings and the downloaded AI model (about 2.5 GB)?%n%nThey are stored in:%n%1%n%2%n%nYour projects and videos are not touched.
-spanish.DeleteData=¿Quieres borrar también tus ajustes y el modelo de IA descargado (unos 2,5 GB)?%n%nEstán guardados en:%n%1%n%2%n%nTus proyectos y vídeos no se tocan.
+english.DeleteData=Do you also want to delete your settings and the downloaded AI models (about 3 GB)?%n%nThey are stored in:%n%1%n%2%n%nYour projects and videos are not touched.
+spanish.DeleteData=¿Quieres borrar también tus ajustes y los modelos de IA descargados (unos 3 GB)?%n%nEstán guardados en:%n%1%n%2%n%nTus proyectos y vídeos no se tocan.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -77,12 +77,15 @@ Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PublishDir}\ffmpeg.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; Local AI engine (LLamaSharp), 64-bit Windows only.
 Source: "{#PublishDir}\runtimes\*"; DestDir: "{app}\runtimes"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Voices for the natural voice-over (the voice model itself is downloaded when first used).
+Source: "{#PublishDir}\voices\*"; DestDir: "{app}\voices"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [InstallDelete]
-; Remove the AI engine of a previous version before copying the new one.
+; Remove the AI engine and voices of a previous version before copying the new ones.
 Type: filesandordirs; Name: "{app}\runtimes"
+Type: filesandordirs; Name: "{app}\voices"
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -95,6 +98,7 @@ Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: WizardSilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\runtimes"
+Type: filesandordirs; Name: "{app}\voices"
 
 [Code]
 // Settings live in %APPDATA%\Promoria and the AI model in %LOCALAPPDATA%\Promoria.

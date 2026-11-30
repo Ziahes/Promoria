@@ -2,6 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Promoria.Services;
 using Promoria.Models;
 using Promoria.ViewModels;
 
@@ -47,6 +49,14 @@ public partial class MainWindow : Window
             _closeConfirmed = true;
             Close();
         }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        // Closing Promoria also ends capture mode.
+        _hotkey?.Dispose();
+        _notice?.Close();
+        base.OnClosed(e);
     }
 
     // ── Drag and drop ──────────────────────────────────────────────────────
@@ -98,35 +108,89 @@ public partial class MainWindow : Window
 
     private void OnScenePointerPressed(object? sender, PointerPressedEventArgs e) => Select(sender);
 
-    // Clicking into a scene's text box also selects that scene.
-    private void OnSceneGotFocus(object? sender, GotFocusEventArgs e) => Select(sender);
-
     private void Select(object? sender)
     {
         if ((sender as Control)?.DataContext is Scene scene && DataContext is MainWindowViewModel viewModel)
             viewModel.SelectedScene = scene;
     }
 
-    private async void OnOpenSettings(object? sender, RoutedEventArgs e) =>
-        await new SettingsWindow { DataContext = DataContext }.ShowDialog(this);
-
     private async void OnCaptureWindow(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel viewModel)
             return;
 
-        var path = await new CaptureWindow(viewModel.Text).ShowDialog<string?>(this);
+        var dialog = new CaptureWindow(viewModel.Text);
+        var path = await dialog.ShowDialog<string?>(this);
         if (path is not null)
             viewModel.AddImage(path);
+        else if (dialog.CaptureModeRequested)
+            await StartCaptureMode(viewModel);
     }
 
-    private async void OnEditFocus(object? sender, RoutedEventArgs e)
+    // ── Capture mode ───────────────────────────────────────────────────────
+
+    private HotkeyListener? _hotkey;
+    private CaptureNoticeWindow? _notice;
+    private int _captured;
+
+    /// <summary>Promoria steps aside; every Ctrl+Alt+P captures the window in front and adds it as a scene.</summary>
+    private async Task StartCaptureMode(MainWindowViewModel viewModel)
     {
-        if ((sender as Control)?.DataContext is not Scene { ImagePath: { } path } scene
-            || DataContext is not MainWindowViewModel viewModel)
+        var hotkey = new HotkeyListener(HotkeyListener.Control | HotkeyListener.Alt, 'P');
+        if (!await hotkey.Registered)
+        {
+            hotkey.Dispose();
+            viewModel.Status = viewModel.Text.HotkeyBusy;
+            return;
+        }
+
+        _hotkey = hotkey;
+        _hotkey.Pressed += () => Dispatcher.UIThread.Post(() => _ = CaptureActiveWindow(viewModel));
+        _captured = 0;
+
+        _notice = new CaptureNoticeWindow(viewModel.Text);
+        _notice.StopRequested += () => StopCaptureMode(viewModel);
+        _notice.Show();
+        WindowState = WindowState.Minimized;
+    }
+
+    private async Task CaptureActiveWindow(MainWindowViewModel viewModel)
+    {
+        // Promoria's own windows (the notice) are skipped: they are not what the user wants in the video.
+        if (WindowCapture.ForegroundWindow() is not { } window)
             return;
 
-        viewModel.SelectedScene = scene;
+        try
+        {
+            viewModel.AddImage(await WindowCapture.CaptureAsync(window));
+            _notice?.ShowCaptured(++_captured);
+        }
+        catch
+        {
+            _notice?.ShowFailed();
+        }
+    }
+
+    private void StopCaptureMode(MainWindowViewModel viewModel)
+    {
+        if (_hotkey is null)
+            return;
+
+        _hotkey.Dispose();
+        _hotkey = null;
+        _notice?.Close();
+        _notice = null;
+
+        WindowState = WindowState.Normal;
+        Activate();
+        viewModel.Status = string.Format(viewModel.Text.CaptureModeDoneFormat, _captured);
+    }
+
+    private async void OnEditSelectedFocus(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel { SelectedScene: { ImagePath: { } path } scene } viewModel)
+            return;
+
         var result = await new FocusWindow(path, scene.Focus, viewModel.Text).ShowDialog<FocusEditResult?>(this);
         if (result is not null)
             scene.Focus = result.Focus;

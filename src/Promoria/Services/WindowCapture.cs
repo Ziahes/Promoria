@@ -52,6 +52,25 @@ public static class WindowCapture
         return windows;
     }
 
+    /// <summary>The window the user is working in, or null if it is Promoria's own or has no title.</summary>
+    public static CapturableWindow? ForegroundWindow()
+    {
+        if (!IsSupported)
+            return null;
+
+        var handle = GetForegroundWindow();
+        if (handle == IntPtr.Zero)
+            return null;
+
+        GetWindowThreadProcessId(handle, out var processId);
+        if (processId == Environment.ProcessId)
+            return null;
+
+        var title = new StringBuilder(GetWindowTextLength(handle) + 1);
+        GetWindowText(handle, title, title.Capacity);
+        return new CapturableWindow(handle, title.ToString(), ProcessName((int)processId));
+    }
+
     /// <summary>Captures the window into a PNG in <see cref="CaptureFolder"/> and returns its path.</summary>
     public static async Task<string> CaptureAsync(CapturableWindow window)
     {
@@ -193,6 +212,9 @@ public static class WindowCapture
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr parameter);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -8,6 +8,9 @@
   <DockPanel Margin="20">
     <TextBlock x:Name="HelpText" DockPanel.Dock="Top" Margin="0,0,0,12" TextWrapping="Wrap" Foreground="#C9C2DA" />
 
+    <Button x:Name="CaptureModeButton" DockPanel.Dock="Top" Classes="accent" HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Center" Margin="0,0,0,12" Click="OnCaptureMode" />
+
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,12,0,0">
       <Button x:Name="RefreshButton" Click="OnRefresh" />
       <TextBlock x:Name="ErrorText" Grid.Column="1" Margin="12,0" VerticalAlignment="Center"

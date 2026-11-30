@@ -25,15 +25,21 @@ animates every scene and exports the MP4. No video editor, no timeline.
 - 🎨 **Four styles**: Modern, Minimal light, Neon and Gradient, each with its own colors and typeface.
 - 🎞️ **Transitions** between scenes: fade, slide, zoom or cut.
 - 🏁 **Closing scene** with your logo, the app name, a call to action and your download link.
-- 🔍 **Focus area**: mark the part of a screenshot that matters and the camera zooms into it, so wide screens still read well on a phone.
-- 📸 **Capture a window**: pick any open window and Promoria takes the screenshot for you, even if other windows are on top.
-- 👀 **Live preview**: see every scene as you edit, and play the whole video before exporting.
+- 🗣️ **Natural voice**: the texts read aloud by natural voices that run on your PC (Kokoro), or by Gemini voices with your key. Hear them in the preview.
+- 🔍 **Focus area**: mark the part of a screenshot that matters and the camera zooms into it, with the whole window growing, so wide screens still read well on a phone.
+- ✨ **Highlight**: a glowing frame marks the focus area before the camera moves in.
+- 💻 **Laptop frame**: show your screenshots on the screen of a laptop.
+- 📸 **Capture mode**: work in your app and press Ctrl+Alt+P on every screen you want; each capture becomes a scene.
+- 📦 **All formats at once**: export the vertical, square and horizontal videos in one go.
+- 📱 **Made for TikTok**: the vertical video keeps clear of the buttons and texts the apps draw on top.
+- 👀 **Editor with a big preview**: scenes on the left, the video in the middle and every setting on the right.
 - 🎨 **Color from your logo**: choose your logo and the video takes its main color.
 - 🎵 **Background music** that loops if needed and fades out at the end.
 - 🖱️ **Drag and drop** screenshots or a project onto the window, and reorder scenes by dragging them.
 - 💾 **Projects**: save everything in a `.promoria` file, next to your images, and export a new video when your app changes. Promoria warns you before losing unsaved changes.
 - ⬆️ **Updates from the app**: check for a new version and install it without leaving Promoria.
 - 🔐 **Your keys stay safe**: API keys are stored encrypted for your Windows user.
+- ⌨️ **Keyboard shortcuts**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E and Ctrl+Alt+P.
 - 🌍 **English and Spanish** interface, switchable from Settings.
 - 🌙 **Clean dark interface**, built with Avalonia.
 
@@ -73,8 +79,8 @@ To build the portable Windows version:
 dotnet publish src/Promoria -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish/win-x64
 ```
 
-The `runtimes` folder next to `Promoria.exe` contains the local AI engine and must be shipped with it,
-together with `ffmpeg.exe`.
+The `runtimes` folder next to `Promoria.exe` contains the local AI engine and the `voices` folder the voices;
+both must be shipped with it, together with `ffmpeg.exe`.
 
 To build the installer, publish first, copy `ffmpeg.exe` into `publish/win-x64` and compile the script with
 [Inno Setup 6](https://jrsoftware.org/isinfo.php):
@@ -103,7 +109,7 @@ Promoria/
 ## 💾 Where data is stored
 
 - Settings: `%APPDATA%\Promoria\settings.json` (language, AI service and your encrypted API keys).
-- Local AI model: `%LOCALAPPDATA%\Promoria\models\`.
+- Local AI and voice models: `%LOCALAPPDATA%\Promoria\models\`.
 - Window captures: `Pictures\Promoria\`.
 
 Your projects and videos are saved wherever you choose.
@@ -113,6 +119,7 @@ Your projects and videos are saved wherever you choose.
 - Video encoding by [FFmpeg](https://ffmpeg.org) (GPL-3.0), shipped as a separate program.
 - Local AI with [LLamaSharp](https://github.com/SciSharp/LLamaSharp) and [llama.cpp](https://github.com/ggml-org/llama.cpp),
   running [Qwen3 4B Instruct](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) (Apache-2.0).
+- Natural voices with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) through [KokoroSharp](https://github.com/Lyrcaxis/KokoroSharp).
 - Drawing with [SkiaSharp](https://github.com/mono/SkiaSharp), interface built with [Avalonia](https://avaloniaui.net).
 - See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for details.
 

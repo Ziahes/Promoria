@@ -40,6 +40,10 @@ public sealed partial class PromoProject : ObservableObject
     [ObservableProperty]
     private string _link = "";
 
+    /// <summary>Other formats exported together with the main one, as ids like "1:1".</summary>
+    [ObservableProperty]
+    private List<string> _extraFormats = [];
+
     /// <summary>Look of the video (see <see cref="Services.VideoStyles"/>).</summary>
     [ObservableProperty]
     private string _style = Services.VideoStyles.Modern;
@@ -47,6 +51,22 @@ public sealed partial class PromoProject : ObservableObject
     /// <summary>How scenes enter and leave (see <see cref="Services.Transitions"/>).</summary>
     [ObservableProperty]
     private string _transition = Services.Transitions.Fade;
+
+    /// <summary>Show the screenshots inside a laptop.</summary>
+    [ObservableProperty]
+    private bool _deviceFrame;
+
+    /// <summary>Mark the focus area with a glowing frame before the camera zooms in.</summary>
+    [ObservableProperty]
+    private bool _highlight;
+
+    /// <summary>Read the texts aloud with a natural voice.</summary>
+    [ObservableProperty]
+    private bool _voiceEnabled;
+
+    /// <summary>Voice to use (a Kokoro voice, or "gemini:" and a Gemini voice). Empty picks the first one.</summary>
+    [ObservableProperty]
+    private string _voiceName = "";
 
     /// <summary>What the app does, in the user's words. The AI writes the texts from it.</summary>
     [ObservableProperty]

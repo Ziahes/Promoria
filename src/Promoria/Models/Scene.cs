@@ -48,12 +48,17 @@ public sealed partial class Scene : ObservableObject
     [JsonIgnore]
     public bool HasImage => Thumbnail is not null;
 
+    /// <summary>A scene with only text: no screenshot and not the closing scene.</summary>
+    [JsonIgnore]
+    public bool IsTextOnly => !HasImage && !IsOutro;
+
     partial void OnImagePathChanged(string? value)
     {
         var old = Thumbnail;
         Thumbnail = ImageLoader.LoadPreview(value, 240);
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(HasImage));
+        OnPropertyChanged(nameof(IsTextOnly));
         old?.Dispose();
     }
 }

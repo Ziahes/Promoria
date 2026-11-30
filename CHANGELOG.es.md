@@ -9,6 +9,31 @@ Todos los cambios importantes de Promoria se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y este proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.3.0] - 2026-11-30
+
+Un editor nuevo, voces naturales y capturas más rápidas.
+
+### Añadido
+
+- **Voz natural**: los textos leídos por voces de Kokoro que funcionan en el PC tras una descarga única de 320 MB,
+  o por voces de Gemini con la clave del usuario. Las escenas se alargan si su texto lo necesita y la música baja
+  bajo la voz. La vista previa también reproduce la voz.
+- **Modo captura**: Ctrl+Alt+P captura la ventana que tengas delante, en cualquier app, y la añade como escena; una
+  pequeña tarjeta cuenta las capturas y detiene el modo.
+- **Marco de portátil** para las capturas, que se puede activar y desactivar.
+- **Resaltado**: un recuadro brillante y un foco marcan la zona de enfoque antes de que la cámara se acerque.
+- **Exportar varios formatos a la vez**: marca los otros formatos para guardarlos junto al vídeo principal.
+- **Atajos de teclado**: Ctrl+N, Ctrl+O, Ctrl+S y Ctrl+E.
+
+### Cambiado
+
+- **Nuevo editor**: tira de escenas a la izquierda, vista previa grande con controles de reproducción en el centro y
+  un panel con las pestañas Escena, Vídeo y App a la derecha.
+- **Ajustes** se abren ahora como un panel con las pestañas General, IA, Atajos y Acerca de, y botones Cancelar y
+  Guardar.
+- **Zoom**: la ventana entera crece hacia la cámara, con sus esquinas y su sombra, en lugar de recortarse.
+- **Los vídeos verticales** dejan libre lo que tapan TikTok, Reels y Shorts.
+
 ## [0.2.0] - 2026-11-30
 
 Más formas de hacer tu vídeo: tres formatos, cuatro estilos, transiciones, una escena final con tu logo
@@ -70,5 +95,6 @@ Primera versión de Promoria: convierte unas capturas de tu app en un vídeo pro
 - Fijado `Tmds.DBus.Protocol` en la 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.3.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.1.0

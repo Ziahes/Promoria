@@ -15,6 +15,24 @@ namespace Promoria.ViewModels;
 
 public enum UnsavedChoice { Save, DontSave, Cancel }
 
+/// <summary>A format that can be ticked to export it too.</summary>
+public sealed partial class FormatToggle(string id, string name, bool isChecked, Action<FormatToggle> changed) : ObservableObject
+{
+    public string Id { get; } = id;
+    public string Name { get; } = name;
+
+    [ObservableProperty]
+    private bool _isChecked = isChecked;
+
+    partial void OnIsCheckedChanged(bool value) => changed(this);
+}
+
+/// <summary>A choice in a list: the id stored in the project and the name shown.</summary>
+public sealed record Option(string Id, string Name)
+{
+    public override string ToString() => Name;
+}
+
 public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly IStorageProvider _storage;
@@ -37,12 +55,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public IReadOnlyList<UiText> Languages => UiText.All;
 
-    /// <summary>A choice in a list: the id stored in the project and the name shown.</summary>
-    public sealed record Option(string Id, string Name)
-    {
-        public override string ToString() => Name;
-    }
-
     public IReadOnlyList<Option> Formats =>
     [
         new(VideoFormat.Vertical.Id, Text.FormatVertical),
@@ -59,7 +71,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return;
             Project.Format = value.Id;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(ExtraFormatToggles));
         }
+    }
+
+    /// <summary>The formats other than the main one, to tick the ones exported too.</summary>
+    public IReadOnlyList<FormatToggle> ExtraFormatToggles =>
+        Formats.Where(f => f.Id != Project.Format)
+            .Select(f => new FormatToggle(f.Id, f.Name, Project.ExtraFormats.Contains(f.Id), OnExtraFormatToggled))
+            .ToList();
+
+    private void OnExtraFormatToggled(FormatToggle toggle)
+    {
+        var formats = Project.ExtraFormats.Where(id => id != toggle.Id).ToList();
+        if (toggle.IsChecked)
+            formats.Add(toggle.Id);
+        Project.ExtraFormats = formats;
     }
 
     public IReadOnlyList<Option> Styles =>
@@ -131,6 +158,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PlayLabel))]
     private bool _isPreviewPlaying;
 
+    /// <summary>How far the preview playback is, 0 to 100.</summary>
+    [ObservableProperty]
+    private double _playProgress;
+
+    [ObservableProperty]
+    private string _playTime = "";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
     private bool _isBusy;
@@ -142,7 +176,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool _isBusyIndeterminate;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanGenerate), nameof(ShowModelDownload), nameof(AiStatusText))]
+    [NotifyPropertyChangedFor(nameof(CanGenerate), nameof(ShowModelDownload), nameof(AiStatusText),
+        nameof(EditModelReady), nameof(EditModelMissing))]
     private bool _isModelReady = ScriptWriter.IsModelReady;
 
     [ObservableProperty]
@@ -162,53 +197,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public string PlayLabel => IsPreviewPlaying ? Text.Stop : Text.Play;
 
-    // ── AI settings ────────────────────────────────────────────────────────
+    // ── AI settings in use ─────────────────────────────────────────────────
 
     public IReadOnlyList<AiProvider> Providers => AiProvider.All;
 
-    public AiProvider SelectedProvider
-    {
-        get => AiProvider.FromId(_settings.AiProvider);
-        set
-        {
-            if (value is null || value.Id == SelectedProvider.Id)
-                return;
-            _settings.AiProvider = value.Id;
-            SettingsStore.Save(_settings);
-            OnAiSettingsChanged();
-        }
-    }
+    public AiProvider SelectedProvider => AiProvider.FromId(_settings.AiProvider);
 
-    /// <summary>API key of the selected cloud service, decrypted only while it is shown or used.</summary>
-    public string ApiKey
-    {
-        get => SettingsStore.Unprotect(_settings.ApiKeys.GetValueOrDefault(SelectedProvider.Id));
-        set
-        {
-            var key = value?.Trim() ?? "";
-            if (key.Length == 0)
-                _settings.ApiKeys.Remove(SelectedProvider.Id);
-            else
-                _settings.ApiKeys[SelectedProvider.Id] = SettingsStore.Protect(key);
-            SettingsStore.Save(_settings);
-            OnPropertyChanged(nameof(CanGenerate));
-            OnPropertyChanged(nameof(AiStatusText));
-        }
-    }
+    /// <summary>API key of the selected cloud service, decrypted only while it is used.</summary>
+    public string ApiKey => SettingsStore.Unprotect(_settings.ApiKeys.GetValueOrDefault(SelectedProvider.Id));
 
-    public string ApiModel
-    {
-        get => _settings.ApiModels.GetValueOrDefault(SelectedProvider.Id) ?? "";
-        set
-        {
-            var model = value?.Trim() ?? "";
-            if (model.Length == 0)
-                _settings.ApiModels.Remove(SelectedProvider.Id);
-            else
-                _settings.ApiModels[SelectedProvider.Id] = model;
-            SettingsStore.Save(_settings);
-        }
-    }
+    public string ApiModel => _settings.ApiModels.GetValueOrDefault(SelectedProvider.Id) ?? "";
 
     public bool IsCloudProvider => SelectedProvider.IsCloud;
 
@@ -220,21 +218,119 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ? string.Format(ApiKey.Length > 0 ? Text.UsingCloudFormat : Text.NeedApiKey, SelectedProvider.Name)
         : IsModelReady ? Text.ModelReady : Text.ModelMissing;
 
-    public string ProviderNote => IsCloudProvider ? string.Format(Text.CloudNoteFormat, SelectedProvider.Name) : Text.LocalNote;
-
     private void OnAiSettingsChanged()
     {
-        foreach (var name in new[] { nameof(SelectedProvider), nameof(ApiKey), nameof(ApiModel), nameof(IsCloudProvider),
-                     nameof(CanGenerate), nameof(ShowModelDownload), nameof(AiStatusText), nameof(ProviderNote) })
+        foreach (var name in new[] { nameof(SelectedProvider), nameof(IsCloudProvider),
+                     nameof(CanGenerate), nameof(ShowModelDownload), nameof(AiStatusText), nameof(EditProviderNote),
+                     nameof(EditModelReady), nameof(EditModelMissing) })
             OnPropertyChanged(name);
     }
+
+    // ── Settings panel ─────────────────────────────────────────────────────
+    // The panel edits copies; nothing changes until Save, and Cancel throws the copies away.
+
+    public const int SettingsTabGeneral = 0;
+    public const int SettingsTabAi = 1;
+    public const int SettingsTabAbout = 3;
+
+    private Dictionary<string, string> _editKeys = [];
+    private Dictionary<string, string> _editModels = [];
+
+    [ObservableProperty]
+    private bool _isSettingsOpen;
+
+    [ObservableProperty]
+    private int _settingsTabIndex;
+
+    [ObservableProperty]
+    private UiText _editLanguage = UiText.English;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EditApiKey), nameof(EditApiModel), nameof(EditIsCloud), nameof(EditProviderNote),
+        nameof(EditModelReady), nameof(EditModelMissing))]
+    private AiProvider _editProvider = AiProvider.All[0];
+
+    public bool EditIsCloud => EditProvider.IsCloud;
+
+    public bool EditModelReady => !EditProvider.IsCloud && IsModelReady;
+
+    public bool EditModelMissing => !EditProvider.IsCloud && !IsModelReady;
+
+    public string EditProviderNote => EditProvider.IsCloud ? string.Format(Text.CloudNoteFormat, EditProvider.Name) : Text.LocalNote;
+
+    public string EditApiKey
+    {
+        get => _editKeys.GetValueOrDefault(EditProvider.Id) ?? "";
+        set => _editKeys[EditProvider.Id] = value?.Trim() ?? "";
+    }
+
+    public string EditApiModel
+    {
+        get => _editModels.GetValueOrDefault(EditProvider.Id) ?? "";
+        set => _editModels[EditProvider.Id] = value?.Trim() ?? "";
+    }
+
+    /// <summary>Opens the settings panel on a tab, with copies of the current settings to edit.</summary>
+    [RelayCommand]
+    private void OpenSettings(string? tab)
+    {
+        EditLanguage = Text;
+        _editKeys = AiProvider.All.Where(p => p.IsCloud)
+            .ToDictionary(p => p.Id, p => SettingsStore.Unprotect(_settings.ApiKeys.GetValueOrDefault(p.Id)));
+        _editModels = new Dictionary<string, string>(_settings.ApiModels);
+        EditProvider = SelectedProvider;
+        OnPropertyChanged(nameof(EditApiKey));
+        OnPropertyChanged(nameof(EditApiModel));
+
+        SettingsTabIndex = tab switch
+        {
+            "ai" => SettingsTabAi,
+            "about" => SettingsTabAbout,
+            _ => SettingsTabGeneral,
+        };
+        IsSettingsOpen = true;
+    }
+
+    [RelayCommand]
+    private void SaveSettings()
+    {
+        _settings.AiProvider = EditProvider.Id;
+        _settings.ApiKeys = _editKeys.Where(k => k.Value.Length > 0)
+            .ToDictionary(k => k.Key, k => SettingsStore.Protect(k.Value));
+        _settings.ApiModels = _editModels.Where(m => m.Value.Length > 0).ToDictionary(m => m.Key, m => m.Value);
+
+        // Setting Text saves the settings file too.
+        if (EditLanguage != Text)
+            Text = EditLanguage;
+        else
+            SettingsStore.Save(_settings);
+
+        OnAiSettingsChanged();
+        OnVoiceChanged();
+        IsSettingsOpen = false;
+    }
+
+    [RelayCommand]
+    private void CancelSettings() => IsSettingsOpen = false;
+
+    /// <summary>The shortcuts tab: keys and what they do, one per line of the localized text.</summary>
+    public IReadOnlyList<Option> ShortcutList =>
+        Text.ShortcutsHelp.Split('\n').Select(line => line.Split('\t')).Select(p => new Option(p[0], p.Length > 1 ? p[1] : "")).ToList();
 
     [RelayCommand]
     private void OpenKeyPage()
     {
-        if (SelectedProvider.KeyPage.Length > 0)
-            Process.Start(new ProcessStartInfo(SelectedProvider.KeyPage) { UseShellExecute = true });
+        if (EditProvider.KeyPage.Length > 0)
+            Process.Start(new ProcessStartInfo(EditProvider.KeyPage) { UseShellExecute = true });
     }
+
+    [RelayCommand]
+    private void OpenGitHub() =>
+        Process.Start(new ProcessStartInfo($"https://github.com/{UpdateChecker.Repository}") { UseShellExecute = true });
+
+    [RelayCommand]
+    private void OpenKofi() =>
+        Process.Start(new ProcessStartInfo("https://ko-fi.com/ziahes") { UseShellExecute = true });
 
     /// <summary>Language the AI writes in. Stored in the project as a code.</summary>
     public UiText VideoLanguage
@@ -242,10 +338,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         get => UiText.FromCode(Project.VideoLanguage);
         set
         {
-            if (value is null || value.Code == Project.VideoLanguage)
+            // The list sets the shown default when it loads: that is not a change by the user.
+            if (value is null || value.Code == VideoLanguage.Code)
                 return;
             Project.VideoLanguage = value.Code;
             OnPropertyChanged();
+            OnVoiceChanged();
         }
     }
 
@@ -256,9 +354,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(PlayLabel));
         OnPropertyChanged(nameof(AiStatusText));
-        OnPropertyChanged(nameof(ProviderNote));
-        foreach (var name in new[] { nameof(Formats), nameof(SelectedFormat), nameof(Styles), nameof(SelectedStyle),
-                     nameof(TransitionOptions), nameof(SelectedTransition), nameof(UpdateButtonText) })
+        OnPropertyChanged(nameof(EditProviderNote));
+        OnPropertyChanged(nameof(ShortcutList));
+        foreach (var name in new[] { nameof(Formats), nameof(SelectedFormat), nameof(ExtraFormatToggles), nameof(Styles), nameof(SelectedStyle),
+                     nameof(TransitionOptions), nameof(SelectedTransition), nameof(UpdateButtonText),
+                     nameof(SelectedVoice) })
             OnPropertyChanged(name);
     }
 
@@ -271,8 +371,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SelectedScene = newValue.Scenes.FirstOrDefault();
         OnPropertyChanged(nameof(VideoLanguage));
         OnPropertyChanged(nameof(SelectedFormat));
+        OnPropertyChanged(nameof(ExtraFormatToggles));
         OnPropertyChanged(nameof(SelectedStyle));
         OnPropertyChanged(nameof(SelectedTransition));
+        OnVoiceChanged();
     }
 
     partial void OnSelectedSceneChanged(Scene? oldValue, Scene? newValue)
@@ -622,10 +724,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     // ── Preview ────────────────────────────────────────────────────────────
 
-    [RelayCommand]
-    private void TogglePreview()
+    [ObservableProperty]
+    private bool _isPreparingVoice;
+
+    // Counts preview starts and stops, so a voice that finishes preparing after the user pressed stop is not played.
+    private int _previewRun;
+
+    // Pressing again while the voice is being prepared must be possible, to cancel it.
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task TogglePreview()
     {
-        if (IsPreviewPlaying)
+        if (IsPreviewPlaying || IsPreparingVoice)
         {
             StopPreview();
             RefreshPreview();
@@ -635,7 +744,37 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (!HasScenes)
             return;
 
-        _playing = VideoContent.From(Project);
+        var run = ++_previewRun;
+        var video = VideoContent.From(Project);
+        byte[]? track = null;
+
+        // With the voice on, the preview plays it too: it is the best way to check it before exporting.
+        if (Project.VoiceEnabled && VoiceId.Length > 0 && !NeedsVoiceDownload)
+        {
+            IsPreparingVoice = true;
+            var previous = Status;
+            Status = Text.PreparingVoice;
+            try
+            {
+                (video, track) = await VoiceOver.BuildTrackAsync(video, VoiceId, GeminiKey, CancellationToken.None);
+                Status = previous;
+            }
+            catch (Exception ex)
+            {
+                Status = string.Format(Text.ExportFailedFormat, ex.Message);
+            }
+            finally
+            {
+                IsPreparingVoice = false;
+            }
+        }
+
+        if (run != _previewRun)
+            return;
+
+        _playing = video;
+        if (track is not null)
+            VoiceOver.Play(track);
         _playClock.Restart();
         IsPreviewPlaying = true;
         _playTimer.Start();
@@ -655,6 +794,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        PlayProgress = time * 100 / _playing.TotalSeconds;
+        PlayTime = $"{TimeSpan.FromSeconds(time):m\\:ss} / {TimeSpan.FromSeconds(_playing.TotalSeconds):m\\:ss}";
+
         var index = 0;
         while (index < _playing.Scenes.Count - 1 && time >= _playing.Scenes[index].Duration)
         {
@@ -667,10 +809,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void StopPreview()
     {
+        _previewRun++;
+        VoiceOver.Stop();
         _playTimer.Stop();
         _playClock.Reset();
         _playing = null;
         IsPreviewPlaying = false;
+        PlayProgress = 0;
+        PlayTime = "";
     }
 
     /// <summary>Shows the selected scene as it looks once the camera has settled.</summary>
@@ -812,6 +958,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        if (NeedsVoiceDownload)
+        {
+            Status = Text.VoiceMissing;
+            return;
+        }
+
         var suggested = !string.IsNullOrWhiteSpace(Project.VideoName)
             ? Project.VideoName.Trim()
             : (string.IsNullOrWhiteSpace(Project.AppName) ? "Promo" : Project.AppName.Trim()) + " promo";
@@ -831,25 +983,53 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // Copy everything now: the user may keep editing while the video is built.
         var video = VideoContent.From(Project);
+        var music = Project.MusicPath;
+        var voiceEnabled = Project.VoiceEnabled;
+        var voiceId = VoiceId;
+        var geminiKey = GeminiKey;
+        string? voicePath = null;
 
         _busyCancel = new CancellationTokenSource();
         IsBusy = true;
         BusyProgress = 0;
         LastVideoPath = null;
+        // The main format first, then the others ticked, each saved next to the first one.
+        var formats = new[] { video.Format }
+            .Concat(Project.ExtraFormats.Select(VideoFormat.FromId))
+            .Distinct()
+            .ToList();
+        var outputs = formats.Select((f, i) => i == 0 ? output : Path.Combine(
+            Path.GetDirectoryName(output)!,
+            $"{Path.GetFileNameWithoutExtension(output)} ({f.Id.Replace(':', 'x')}).mp4")).ToList();
+        var current = 0;
+
         var progress = new Progress<double>(value =>
         {
             // The last report can arrive after the task ended: it must not overwrite the final message.
             if (!IsBusy)
                 return;
-            BusyProgress = value;
-            Status = string.Format(Text.ExportingFormat, value);
+            BusyProgress = (current * 100 + value) / formats.Count;
+            Status = formats.Count == 1
+                ? string.Format(Text.ExportingFormat, value)
+                : string.Format(Text.ExportingManyFormat, current + 1, formats.Count, value);
         });
 
         try
         {
-            await VideoExporter.ExportAsync(video, Project.MusicPath, output, progress, _busyCancel.Token);
+            if (voiceEnabled && voiceId.Length > 0)
+            {
+                Status = Text.RecordingVoice;
+                voicePath = Path.Combine(Path.GetTempPath(), $"promoria-voice-{Guid.NewGuid():N}.wav");
+                video = await VoiceOver.RecordAsync(video, voiceId, geminiKey, voicePath, _busyCancel.Token);
+            }
+
+            for (current = 0; current < formats.Count; current++)
+                await VideoExporter.ExportAsync(video with { Format = formats[current] }, music, voicePath, outputs[current], progress, _busyCancel.Token);
+
             LastVideoPath = output;
-            Status = string.Format(Text.ExportDoneFormat, Path.GetFileName(output));
+            Status = formats.Count == 1
+                ? string.Format(Text.ExportDoneFormat, Path.GetFileName(output))
+                : string.Format(Text.ExportDoneManyFormat, formats.Count, Path.GetFileName(Path.GetDirectoryName(output)));
         }
         catch (OperationCanceledException)
         {
@@ -866,6 +1046,108 @@ public sealed partial class MainWindowViewModel : ObservableObject
         finally
         {
             EndBusy();
+            if (voicePath is not null)
+            {
+                try { File.Delete(voicePath); } catch { /* temp file: Windows cleans it up eventually */ }
+            }
+        }
+    }
+
+    // ── Voice ──────────────────────────────────────────────────────────────
+
+    private string GeminiKey => SettingsStore.Unprotect(_settings.ApiKeys.GetValueOrDefault("gemini"));
+
+    private IReadOnlyList<Option>? _voices;
+
+    /// <summary>
+    /// Natural voices for the video's language, plus Gemini's when there is a Gemini key. The same list is kept
+    /// until it really changes: a new list would make the dropdown lose the voice just picked.
+    /// </summary>
+    public IReadOnlyList<Option> Voices =>
+        _voices ??= VoiceOver.Voices(VideoLanguage.Code, GeminiKey.Length > 0).Select(v => new Option(v.Id, v.Label)).ToList();
+
+    public Option? SelectedVoice
+    {
+        get => Voices.FirstOrDefault(v => v.Id == Project.VoiceName) ?? Voices.FirstOrDefault();
+        set
+        {
+            // The list sets the shown default when it loads: that is not a change by the user.
+            if (value is null || value.Id == SelectedVoice?.Id)
+                return;
+            Project.VoiceName = value.Id;
+            OnVoiceStateChanged();
+        }
+    }
+
+    private string VoiceId => SelectedVoice?.Id ?? "";
+
+    private bool IsCloudVoice => VoiceId.StartsWith(VoiceOver.GeminiPrefix, StringComparison.Ordinal);
+
+    /// <summary>The local voices need their one-time download before they can be used.</summary>
+    public bool NeedsVoiceDownload => Project.VoiceEnabled && !IsCloudVoice && !VoiceOver.IsKokoroReady;
+
+    public bool CanListenVoice => SelectedVoice is not null && !NeedsVoiceDownload;
+
+    /// <summary>The list of voices may be different now (language, Gemini key, download): build it again.</summary>
+    private void OnVoiceChanged()
+    {
+        _voices = null;
+        OnPropertyChanged(nameof(Voices));
+        OnVoiceStateChanged();
+    }
+
+    private void OnVoiceStateChanged()
+    {
+        foreach (var name in new[] { nameof(SelectedVoice), nameof(NeedsVoiceDownload), nameof(CanListenVoice) })
+            OnPropertyChanged(name);
+    }
+
+    [RelayCommand]
+    private async Task DownloadVoices()
+    {
+        _busyCancel = new CancellationTokenSource();
+        IsBusy = true;
+        BusyProgress = 0;
+        var progress = new Progress<double>(value =>
+        {
+            if (!IsBusy)
+                return;
+            BusyProgress = value;
+            Status = string.Format(Text.VoiceDownloadingFormat, value);
+        });
+
+        try
+        {
+            await VoiceOver.DownloadKokoroAsync(progress, _busyCancel.Token);
+            Status = Text.DownloadDone;
+        }
+        catch (OperationCanceledException)
+        {
+            Status = Text.Canceled;
+        }
+        catch (Exception ex)
+        {
+            Status = string.Format(Text.DownloadFailedFormat, ex.Message);
+        }
+        finally
+        {
+            EndBusy();
+            OnVoiceChanged();
+        }
+    }
+
+    [RelayCommand]
+    private async Task ListenVoice()
+    {
+        var sample = Project.Scenes.Select(s => s.Text).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t))
+                     ?? (Project.AppName.Length > 0 ? Project.AppName : "Promoria");
+        try
+        {
+            await VoiceOver.PreviewAsync(sample, VoiceId, GeminiKey, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            Status = string.Format(Text.ExportFailedFormat, ex.Message);
         }
     }
 
@@ -916,6 +1198,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void OnProjectPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         IsDirty = true;
+        if (e.PropertyName == nameof(PromoProject.VoiceEnabled))
+            OnVoiceStateChanged();
         RefreshPreview();
     }
 

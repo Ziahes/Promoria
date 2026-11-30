@@ -21,9 +21,22 @@
     <PackageReference Include="LLamaSharp" Version="0.27.0" />
     <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.27.0" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
+    <PackageReference Include="KokoroSharp" Version="0.8.4" />
+    <PackageReference Include="KokoroSharp.CPU" Version="0.8.4" />
     <!-- Pinned above the version Avalonia pulls in, which has a known vulnerability (GHSA-xrw6-gwf8-vvr9). -->
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
   </ItemGroup>
+
+  <!--
+    Kokoro's voices are copied next to the app when it is built, but not when it is published: copy the English and
+    Spanish ones (file names starting with a, b or e) into the publish folder too.
+  -->
+  <Target Name="PublishKokoroVoices" AfterTargets="Publish">
+    <ItemGroup>
+      <_PromoriaVoice Include="$(OutDir)voices\a*.npy;$(OutDir)voices\b*.npy;$(OutDir)voices\e*.npy" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PromoriaVoice)" DestinationFolder="$(PublishDir)voices" />
+  </Target>
 
   <!--
     LLamaSharp looks for its engine (llama.dll and friends) in the runtimes folder next to Promoria.exe:

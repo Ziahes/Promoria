@@ -13,6 +13,9 @@ public partial class CaptureWindow : Window
 
     public CaptureWindow() => InitializeComponent();
 
+    /// <summary>True when the user chose capture mode instead of a single window.</summary>
+    public bool CaptureModeRequested { get; private set; }
+
     public CaptureWindow(UiText text) : this()
     {
         _text = text;
@@ -21,6 +24,7 @@ public partial class CaptureWindow : Window
         RefreshButton.Content = text.Refresh;
         CancelButton.Content = text.Cancel;
         CaptureButton.Content = text.Capture;
+        CaptureModeButton.Content = text.StartCaptureMode;
         LoadWindows();
     }
 
@@ -28,6 +32,12 @@ public partial class CaptureWindow : Window
     {
         WindowList.ItemsSource = WindowCapture.ListWindows();
         WindowList.SelectedIndex = 0;
+    }
+
+    private void OnCaptureMode(object? sender, RoutedEventArgs e)
+    {
+        CaptureModeRequested = true;
+        Close(null);
     }
 
     private void OnRefresh(object? sender, RoutedEventArgs e) => LoadWindows();

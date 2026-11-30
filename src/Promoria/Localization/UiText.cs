@@ -102,6 +102,52 @@ public sealed class UiText
     public required string DownloadingUpdateFormat { get; init; }
     public required string UpdateFailedFormat { get; init; }
     public required string ViewReleases { get; init; }
+    public required string StartCaptureMode { get; init; }
+    public required string CaptureModeTitle { get; init; }
+    public required string CaptureModeHint { get; init; }
+    public required string CapturedFormat { get; init; }
+    public required string StopCapture { get; init; }
+    public required string HotkeyBusy { get; init; }
+    public required string CaptureModeDoneFormat { get; init; }
+    public required string TabScene { get; init; }
+    public required string TabVideo { get; init; }
+    public required string TabApp { get; init; }
+    public required string Add { get; init; }
+    public required string NoSceneSelected { get; init; }
+    public required string ChangeImage { get; init; }
+    public required string Duration { get; init; }
+    public required string Caption { get; init; }
+    public required string NoteLabel { get; init; }
+    public required string TabGeneral { get; init; }
+    public required string TabAi { get; init; }
+    public required string TabShortcuts { get; init; }
+    public required string LanguageHelp { get; init; }
+    public required string AiHelp { get; init; }
+    public required string ShortcutsIntro { get; init; }
+    public required string ShortcutsHelp { get; init; }
+    public required string AboutDescription { get; init; }
+    public required string OpenGitHub { get; init; }
+    public required string SupportKofi { get; init; }
+    public required string AboutCredits { get; init; }
+    public required string SectionUpdates { get; init; }
+    public required string VoiceOver { get; init; }
+    public required string VoiceToggle { get; init; }
+    public required string Voice { get; init; }
+    public required string VoiceAuto { get; init; }
+    public required string ListenVoice { get; init; }
+    public required string VoiceHelp { get; init; }
+    public required string RecordingVoice { get; init; }
+    public required string VoiceDownload { get; init; }
+    public required string VoiceMissing { get; init; }
+    public required string VoiceDownloadingFormat { get; init; }
+    public required string Effects { get; init; }
+    public required string DeviceFrame { get; init; }
+    public required string HighlightFocus { get; init; }
+    public required string HighlightHelp { get; init; }
+    public required string PreparingVoice { get; init; }
+    public required string AlsoExport { get; init; }
+    public required string ExportingManyFormat { get; init; }
+    public required string ExportDoneManyFormat { get; init; }
 
     public required string SectionScenes { get; init; }
     public required string AddImages { get; init; }
@@ -231,6 +277,52 @@ public sealed class UiText
         DownloadingUpdateFormat = "Downloading update… {0:0}%",
         UpdateFailedFormat = "The update failed: {0}",
         ViewReleases = "View releases",
+        StartCaptureMode = "Capture mode (Ctrl+Alt+P)",
+        CaptureModeTitle = "Capture mode",
+        CaptureModeHint = "Press Ctrl+Alt+P in your app to capture the window in front.",
+        CapturedFormat = "Captures added: {0}. Press Ctrl+Alt+P for another.",
+        StopCapture = "Stop",
+        HotkeyBusy = "Another app is already using Ctrl+Alt+P. Close it and try again.",
+        CaptureModeDoneFormat = "Capture mode finished: {0} scenes added.",
+        TabScene = "Scene",
+        TabVideo = "Video",
+        TabApp = "App",
+        Add = "+  Add",
+        NoSceneSelected = "Select a scene on the left to edit it.",
+        ChangeImage = "Change image",
+        Duration = "Duration (seconds)",
+        Caption = "Text on screen",
+        NoteLabel = "Note for the AI",
+        TabGeneral = "General",
+        TabAi = "AI",
+        TabShortcuts = "Shortcuts",
+        LanguageHelp = "Language of Promoria's menus and buttons. The language of each video is chosen in its App tab.",
+        AiHelp = "Who writes the texts of your videos.",
+        ShortcutsIntro = "Keyboard shortcuts to work faster.",
+        ShortcutsHelp = "Ctrl + N\tNew project\nCtrl + O\tOpen project\nCtrl + S\tSave project\nCtrl + E\tExport video\nCtrl + Alt + P\tCapture the window in front (capture mode, works in any app)",
+        AboutDescription = "Turn screenshots of your app into promo videos for TikTok, Reels, Shorts and YouTube, with the texts written by AI.",
+        OpenGitHub = "GitHub",
+        SupportKofi = "Support on Ko-fi",
+        AboutCredits = "Made by Ziahes · Video with FFmpeg · Local AI with LLamaSharp and Qwen3",
+        SectionUpdates = "Updates",
+        VoiceOver = "Voice",
+        VoiceToggle = "Read the texts aloud",
+        Voice = "Voice",
+        VoiceAuto = "Automatic (video language)",
+        ListenVoice = "Listen",
+        VoiceHelp = "Natural voices that run on your PC. The Gemini ones use your Gemini key. If a text takes longer to say than its scene lasts, that scene gets longer in the exported video.",
+        RecordingVoice = "Recording the voice…",
+        VoiceDownload = "Download voices (320 MB)",
+        VoiceMissing = "The natural voices are downloaded once (320 MB). After that they work offline.",
+        VoiceDownloadingFormat = "Downloading voices… {0:0}%",
+        Effects = "Effects",
+        DeviceFrame = "Laptop frame",
+        HighlightFocus = "Highlight the focus area",
+        HighlightHelp = "Before zooming in, a glowing frame marks the focus area of each screenshot that has one.",
+        PreparingVoice = "Preparing the voice…",
+        AlsoExport = "Also export as",
+        ExportingManyFormat = "Exporting video {0} of {1}… {2:0}%",
+        ExportDoneManyFormat = "{0} videos saved in {1}",
 
         SectionScenes = "Scenes",
         AddImages = "Add screenshots",
@@ -359,6 +451,52 @@ public sealed class UiText
         DownloadingUpdateFormat = "Descargando actualización… {0:0} %",
         UpdateFailedFormat = "La actualización falló: {0}",
         ViewReleases = "Ver versiones",
+        StartCaptureMode = "Modo captura (Ctrl+Alt+P)",
+        CaptureModeTitle = "Modo captura",
+        CaptureModeHint = "Pulsa Ctrl+Alt+P en tu app para capturar la ventana que tengas delante.",
+        CapturedFormat = "Capturas añadidas: {0}. Pulsa Ctrl+Alt+P para otra.",
+        StopCapture = "Detener",
+        HotkeyBusy = "Otra app ya usa Ctrl+Alt+P. Ciérrala y prueba otra vez.",
+        CaptureModeDoneFormat = "Modo captura terminado: {0} escenas añadidas.",
+        TabScene = "Escena",
+        TabVideo = "Vídeo",
+        TabApp = "App",
+        Add = "+  Añadir",
+        NoSceneSelected = "Selecciona una escena a la izquierda para editarla.",
+        ChangeImage = "Cambiar imagen",
+        Duration = "Duración (segundos)",
+        Caption = "Texto en pantalla",
+        NoteLabel = "Nota para la IA",
+        TabGeneral = "General",
+        TabAi = "IA",
+        TabShortcuts = "Atajos",
+        LanguageHelp = "Idioma de los menús y botones de Promoria. El idioma de cada vídeo se elige en su pestaña App.",
+        AiHelp = "Quién escribe los textos de tus vídeos.",
+        ShortcutsIntro = "Atajos de teclado para trabajar más rápido.",
+        ShortcutsHelp = "Ctrl + N\tNuevo proyecto\nCtrl + O\tAbrir proyecto\nCtrl + S\tGuardar proyecto\nCtrl + E\tExportar vídeo\nCtrl + Alt + P\tCapturar la ventana que tengas delante (modo captura, funciona en cualquier app)",
+        AboutDescription = "Convierte capturas de tu app en vídeos promocionales para TikTok, Reels, Shorts y YouTube, con los textos escritos por IA.",
+        OpenGitHub = "GitHub",
+        SupportKofi = "Apoyar en Ko-fi",
+        AboutCredits = "Hecho por Ziahes · Vídeo con FFmpeg · IA local con LLamaSharp y Qwen3",
+        SectionUpdates = "Actualizaciones",
+        VoiceOver = "Voz",
+        VoiceToggle = "Leer los textos en voz alta",
+        Voice = "Voz",
+        VoiceAuto = "Automática (idioma del vídeo)",
+        ListenVoice = "Escuchar",
+        VoiceHelp = "Voces naturales que funcionan en tu PC. Las de Gemini usan tu clave de Gemini. Si un texto tarda más en leerse de lo que dura su escena, esa escena se alarga en el vídeo exportado.",
+        RecordingVoice = "Grabando la voz…",
+        VoiceDownload = "Descargar voces (320 MB)",
+        VoiceMissing = "Las voces naturales se descargan una sola vez (320 MB). Después funcionan sin internet.",
+        VoiceDownloadingFormat = "Descargando voces… {0:0} %",
+        Effects = "Efectos",
+        DeviceFrame = "Marco de portátil",
+        HighlightFocus = "Resaltar la zona de enfoque",
+        HighlightHelp = "Antes de hacer zoom, un recuadro brillante marca la zona de enfoque en las capturas que la tengan.",
+        PreparingVoice = "Preparando la voz…",
+        AlsoExport = "Exportar también en",
+        ExportingManyFormat = "Exportando vídeo {0} de {1}… {2:0} %",
+        ExportDoneManyFormat = "{0} vídeos guardados en {1}",
 
         SectionScenes = "Escenas",
         AddImages = "Añadir capturas",

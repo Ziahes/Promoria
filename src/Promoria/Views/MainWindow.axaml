@@ -5,296 +5,655 @@
         x:Class="Promoria.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1360" Height="820" MinWidth="1100" MinHeight="640"
+        Width="1380" Height="840" MinWidth="1100" MinHeight="660"
         WindowStartupLocation="CenterScreen"
         Icon="avares://Promoria/Assets/promoria.ico"
-        Background="#121018">
+        Background="#0F0D14">
+
+  <Window.Resources>
+    <StreamGeometry x:Key="NewIcon">M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM11 11v3H8v2h3v3h2v-3h3v-2h-3v-3h-2z</StreamGeometry>
+    <StreamGeometry x:Key="OpenIcon">M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z</StreamGeometry>
+    <StreamGeometry x:Key="SaveIcon">M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm2 16H5V5h11.17L19 7.83V19zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zM6 6h9v4H6z</StreamGeometry>
+    <StreamGeometry x:Key="GearIcon">M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z</StreamGeometry>
+    <StreamGeometry x:Key="SparkleIcon">M12 2l2.2 6.3L20.5 10.5l-6.3 2.2L12 19l-2.2-6.3L3.5 10.5l6.3-2.2z M19 15l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z</StreamGeometry>
+    <StreamGeometry x:Key="ExportIcon">M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z</StreamGeometry>
+    <StreamGeometry x:Key="PlayIcon">M8,5 L19,12 L8,19 Z</StreamGeometry>
+    <StreamGeometry x:Key="ImageIcon">M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z</StreamGeometry>
+    <StreamGeometry x:Key="CaptureIcon">M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z</StreamGeometry>
+    <StreamGeometry x:Key="TextIcon">M5 4v3h5.5v12h3V7H19V4z</StreamGeometry>
+    <StreamGeometry x:Key="FlagIcon">M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z</StreamGeometry>
+  </Window.Resources>
 
   <Window.Styles>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#A79FC0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#A78BFA" />
     </Style>
     <Style Selector="TextBlock.label">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Foreground" Value="#8C849F" />
-      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="Margin" Value="0,0,0,5" />
     </Style>
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="#1B1824" />
-      <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Padding" Value="16" />
+    <Style Selector="TextBlock.muted">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#8C849F" />
+      <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
-    <Style Selector="Border.scene">
+
+    <!-- Top bar buttons: icon and text, flat until hovered -->
+    <Style Selector="Button.bar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Foreground" Value="#D9D3E8" />
+    </Style>
+    <Style Selector="Button.bar PathIcon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="Button.accent PathIcon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+
+    <!-- Panels -->
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="#17141F" />
+      <Setter Property="CornerRadius" Value="14" />
+    </Style>
+
+    <!-- Scene strip -->
+    <Style Selector="Border.thumb">
+      <Setter Property="Background" Value="#211D2C" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="6" />
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
     </Style>
-    <Style Selector="Border.scene.selected">
+    <Style Selector="Border.thumb:pointerover">
+      <Setter Property="Background" Value="#2A2537" />
+    </Style>
+    <Style Selector="Border.thumb.selected">
       <Setter Property="BorderBrush" Value="#8B5CF6" />
+      <Setter Property="Background" Value="#2A2240" />
     </Style>
-    <Style Selector="Button.small">
-      <Setter Property="Padding" Value="10,4" />
-      <Setter Property="MinWidth" Value="34" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Style Selector="Button.tiny">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="Foreground" Value="#8C849F" />
+    </Style>
+
+    <!-- Settings tabs -->
+    <Style Selector="TabControl.settings TabItem">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="10,0" />
+    </Style>
+
+    <!-- Inspector tabs -->
+    <Style Selector="TabControl.inspector TabItem">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Padding" Value="12,0" />
     </Style>
   </Window.Styles>
 
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding ExportCommand}" />
+    <KeyBinding Gesture="Escape" Command="{Binding CancelSettingsCommand}" />
+  </Window.KeyBindings>
+
+  <Panel>
   <DockPanel>
 
-    <!-- Top bar -->
-    <Border DockPanel.Dock="Top" Background="#17141F" Padding="16,10">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Image Source="avares://Promoria/Assets/promoria-128.png" Width="28" Height="28" VerticalAlignment="Center" />
-          <TextBlock Text="Promoria" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,16,0" />
-          <Button Content="{Binding Text.New}" Command="{Binding NewProjectCommand}" IsEnabled="{Binding IsIdle}" />
-          <Button Content="{Binding Text.Open}" Command="{Binding OpenProjectCommand}" IsEnabled="{Binding IsIdle}" />
-          <Button Content="{Binding Text.Save}" Command="{Binding SaveProjectCommand}" />
+    <!-- ═══════════════════ Top bar ═══════════════════ -->
+    <Border DockPanel.Dock="Top" Padding="16,10" Background="#0F0D14">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,24,0">
+          <Image Source="avares://Promoria/Assets/promoria-128.png" Width="30" Height="30" />
+          <TextBlock Text="Promoria" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
         </StackPanel>
 
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="0,0,12,0" VerticalAlignment="Center">
-          <Button Content="{Binding UpdateButtonText}" Click="OnOpenSettings" IsVisible="{Binding UpdateAvailable}"
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Classes="bar" Command="{Binding NewProjectCommand}" IsEnabled="{Binding IsIdle}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource NewIcon}" />
+              <TextBlock Text="{Binding Text.New}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="bar" Command="{Binding OpenProjectCommand}" IsEnabled="{Binding IsIdle}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource OpenIcon}" />
+              <TextBlock Text="{Binding Text.Open}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="bar" Command="{Binding SaveProjectCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource SaveIcon}" />
+              <TextBlock Text="{Binding Text.Save}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="{Binding UpdateButtonText}" Command="{Binding OpenSettingsCommand}" CommandParameter="about"
+                  IsVisible="{Binding UpdateAvailable}"
                   Foreground="#C4B5FD" BorderBrush="#8B5CF6" BorderThickness="1" />
-          <Button Content="{Binding Text.Settings}" Click="OnOpenSettings" />
-        </StackPanel>
 
-        <Button Grid.Column="3" Classes="accent" Padding="18,8" FontWeight="SemiBold"
-                Content="{Binding Text.Export}" Command="{Binding ExportCommand}" IsEnabled="{Binding IsIdle}" />
+          <Button Classes="bar" Command="{Binding GenerateTextsCommand}" IsEnabled="{Binding IsIdle}"
+                  IsVisible="{Binding CanGenerate}" BorderBrush="#8B5CF6" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource SparkleIcon}" Foreground="#C4B5FD" />
+              <TextBlock Text="{Binding Text.SectionAi}" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="bar" Command="{Binding OpenSettingsCommand}" CommandParameter="general" ToolTip.Tip="{Binding Text.Settings}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource GearIcon}" />
+              <TextBlock Text="{Binding Text.Settings}" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="accent" Padding="18,8" Command="{Binding ExportCommand}" IsEnabled="{Binding IsIdle}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource ExportIcon}" />
+              <TextBlock Text="{Binding Text.Export}" FontWeight="SemiBold" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
       </Grid>
     </Border>
 
-    <!-- Status bar -->
-    <Border DockPanel.Dock="Bottom" Background="#17141F" Padding="16,8" MinHeight="44">
+    <!-- ═══════════════════ Status bar ═══════════════════ -->
+    <Border DockPanel.Dock="Bottom" Padding="18,8" MinHeight="40" Background="#0F0D14">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Center">
         <ProgressBar Width="200" Margin="0,0,12,0" Minimum="0" Maximum="100"
                      Value="{Binding BusyProgress}" IsVisible="{Binding IsBusy}"
                      IsIndeterminate="{Binding IsBusyIndeterminate}" />
         <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" Foreground="#C9C2DA" />
-        <Button Grid.Column="2" Classes="small" Margin="12,0,0,0" Content="{Binding Text.OpenVideo}"
+                   TextTrimming="CharacterEllipsis" Foreground="#C9C2DA" FontSize="13" />
+        <Button Grid.Column="2" Margin="12,0,0,0" Padding="12,4" Content="{Binding Text.OpenVideo}"
                 Command="{Binding OpenVideoCommand}"
                 IsVisible="{Binding LastVideoPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <Button Grid.Column="3" Classes="small" Margin="12,0,0,0" Content="{Binding Text.Cancel}"
+        <Button Grid.Column="3" Margin="12,0,0,0" Padding="12,4" Content="{Binding Text.Cancel}"
                 Command="{Binding CancelBusyCommand}" IsVisible="{Binding IsBusy}" />
       </Grid>
     </Border>
 
-    <Grid ColumnDefinitions="300,*,300" Margin="16">
+    <Grid ColumnDefinitions="250,*,350" Margin="12,0,12,0">
 
-      <ScrollViewer>
-      <StackPanel Spacing="16">
-      <!-- Your app -->
-      <Border Classes="card">
-        <StackPanel Spacing="14">
-          <TextBlock Classes="section" Text="{Binding Text.SectionApp}" />
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.AppName}" />
-            <TextBox Text="{Binding Project.AppName}" Watermark="{Binding Text.AppNameHint}" />
+      <!-- ═══════════════════ Scene strip ═══════════════════ -->
+      <Border Classes="panel" Padding="12">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Margin="4,2,4,10" Spacing="2">
+            <TextBlock Classes="section" Text="{Binding Text.SectionScenes}" />
+            <TextBlock Classes="muted" Text="{Binding Summary}" />
           </StackPanel>
 
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.Logo}" />
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <Border Width="64" Height="64" CornerRadius="14" ClipToBounds="True" Background="#2A2636">
-                <Image Source="{Binding Project.LogoPreview}" Stretch="UniformToFill" />
-              </Border>
-              <Button VerticalAlignment="Center" Content="{Binding Text.ChooseLogo}" Command="{Binding ChooseLogoCommand}" />
-            </StackPanel>
-          </StackPanel>
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.AccentColor}" />
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <Border Width="32" Height="32" CornerRadius="8" Background="{Binding Project.AccentBrush}"
-                      BorderBrush="#3A3548" BorderThickness="1" />
-              <TextBox Width="120" Text="{Binding Project.AccentColor}" />
-            </StackPanel>
-          </StackPanel>
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.Link}" />
-            <TextBox Text="{Binding Project.Link}" Watermark="{Binding Text.LinkHint}" />
-          </StackPanel>
-        </StackPanel>
-      </Border>
-
-      <!-- Video -->
-      <Border Classes="card">
-        <StackPanel Spacing="14">
-          <TextBlock Classes="section" Text="{Binding Text.SectionVideo}" />
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.Format}" />
-            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" />
-          </StackPanel>
-
-          <Grid ColumnDefinitions="*,12,*">
-            <StackPanel>
-              <TextBlock Classes="label" Text="{Binding Text.Style}" />
-              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}" />
-            </StackPanel>
-            <StackPanel Grid.Column="2">
-              <TextBlock Classes="label" Text="{Binding Text.Transition}" />
-              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TransitionOptions}" SelectedItem="{Binding SelectedTransition}" />
-            </StackPanel>
-          </Grid>
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.VideoName}" />
-            <TextBox Text="{Binding Project.VideoName}" Watermark="{Binding Text.VideoNameHint}" />
-          </StackPanel>
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.Music}" />
-            <TextBlock Text="{Binding Text.NoMusic}" IsVisible="{Binding !Project.HasMusic}" Foreground="#8C849F" />
-            <TextBlock Text="{Binding Project.MusicName}" IsVisible="{Binding Project.HasMusic}" TextTrimming="CharacterEllipsis" />
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-              <Button Content="{Binding Text.ChooseMusic}" Command="{Binding ChooseMusicCommand}" />
-              <Button Content="{Binding Text.RemoveMusic}" Command="{Binding RemoveMusicCommand}" IsVisible="{Binding Project.HasMusic}" />
-            </StackPanel>
-          </StackPanel>
-        </StackPanel>
-      </Border>
-
-      <!-- Texts with AI -->
-      <Border Classes="card">
-        <StackPanel Spacing="14">
-          <TextBlock Classes="section" Text="{Binding Text.SectionAi}" />
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.Description}" />
-            <TextBox Text="{Binding Project.Description}" Watermark="{Binding Text.DescriptionHint}"
-                     AcceptsReturn="True" TextWrapping="Wrap" Height="90" />
-          </StackPanel>
-
-          <StackPanel>
-            <TextBlock Classes="label" Text="{Binding Text.VideoLanguage}" />
-            <ComboBox Width="150" ItemsSource="{Binding Languages}" SelectedItem="{Binding VideoLanguage}" />
-          </StackPanel>
-
-          <TextBlock Text="{Binding AiStatusText}" TextWrapping="Wrap" FontSize="12" Foreground="#8C849F" />
-
-          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Content="{Binding Text.DownloadModel}" Command="{Binding DownloadModelCommand}"
-                  IsVisible="{Binding ShowModelDownload}" IsEnabled="{Binding IsIdle}" />
-          <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Content="{Binding Text.GenerateTexts}" Command="{Binding GenerateTextsCommand}"
-                  IsVisible="{Binding CanGenerate}" IsEnabled="{Binding IsIdle}" />
-        </StackPanel>
-      </Border>
-      </StackPanel>
-      </ScrollViewer>
-
-      <!-- Scenes -->
-      <DockPanel Grid.Column="1" Margin="16,0,0,0">
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <TextBlock Classes="section" Text="{Binding Text.SectionScenes}" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Summary}" Foreground="#8C849F" FontSize="12" VerticalAlignment="Center" />
-          </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-            <Button Content="{Binding Text.AddImages}" Command="{Binding AddImagesCommand}" />
-            <Button Content="{Binding Text.CaptureWindow}" Click="OnCaptureWindow" IsVisible="{Binding CanCaptureWindows}" />
-            <Button Content="{Binding Text.AddTextScene}" Command="{Binding AddTextSceneCommand}" />
-            <Button Content="{Binding Text.AddOutro}" Command="{Binding AddOutroCommand}" />
-          </StackPanel>
-        </Grid>
-
-        <Panel>
-          <TextBlock Text="{Binding Text.ScenesEmpty}" IsVisible="{Binding !HasScenes}"
-                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                     Foreground="#8C849F" TextWrapping="Wrap" MaxWidth="360" TextAlignment="Center" />
+          <Button DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Margin="0,10,0,0" Padding="0,9" Content="{Binding Text.Add}">
+            <Button.Flyout>
+              <MenuFlyout Placement="Top">
+                <MenuItem Header="{Binding Text.AddImages}" Command="{Binding AddImagesCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource ImageIcon}" Width="16" Height="16" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{Binding Text.CaptureWindow}" Click="OnCaptureWindow" IsVisible="{Binding CanCaptureWindows}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource CaptureIcon}" Width="16" Height="16" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{Binding Text.AddTextScene}" Command="{Binding AddTextSceneCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource TextIcon}" Width="16" Height="16" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{Binding Text.AddOutro}" Command="{Binding AddOutroCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource FlagIcon}" Width="16" Height="16" /></MenuItem.Icon>
+                </MenuItem>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
 
           <ScrollViewer>
             <ItemsControl ItemsSource="{Binding Project.Scenes}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="m:Scene">
-                  <Border Classes="card scene" Classes.selected="{Binding IsSelected}" Margin="0,0,8,10" Padding="12"
-                          PointerPressed="OnScenePointerPressed" GotFocus="OnSceneGotFocus">
-                    <Grid ColumnDefinitions="200,*,Auto">
-                      <Border Width="192" Height="108" CornerRadius="8" ClipToBounds="True" Background="#2A2636"
-                              IsVisible="{Binding IsOutro}">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
-                          <Border Width="44" Height="44" CornerRadius="10" ClipToBounds="True" HorizontalAlignment="Center">
-                            <Image Source="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Project.LogoPreview}" Stretch="UniformToFill" />
-                          </Border>
-                          <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.OutroLabel}"
-                                     Foreground="#C9C2DA" HorizontalAlignment="Center" />
-                        </StackPanel>
-                      </Border>
-                      <Button Width="192" Height="108" Padding="0" CornerRadius="8" ClipToBounds="True"
-                              Background="#2A2636" IsVisible="{Binding !IsOutro}"
-                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ChooseSceneImageCommand}"
-                              CommandParameter="{Binding}">
+                  <Border Classes="thumb" Classes.selected="{Binding IsSelected}" Margin="0,0,0,8"
+                          PointerPressed="OnScenePointerPressed">
+                    <StackPanel Spacing="6">
+                      <!-- Thumbnail; the closing scene shows the logo instead -->
+                      <Border Height="112" CornerRadius="6" ClipToBounds="True" Background="#0F0D14">
                         <Panel>
                           <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
-                          <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.ChooseImage}"
-                                     IsVisible="{Binding !HasImage}" Foreground="#8C849F"
-                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          <Image Source="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Project.LogoPreview}"
+                                 Width="48" Height="48" IsVisible="{Binding IsOutro}" />
+                          <TextBlock Text="Aa" FontSize="26" FontWeight="Bold" Foreground="#4A4359"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsTextOnly}" />
+                          <Border Background="#CC0F0D14" CornerRadius="6" Padding="6,1" Margin="6"
+                                  HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                            <TextBlock Text="{Binding Duration, StringFormat='{}{0:0.#} s'}" FontSize="11" Foreground="#D9D3E8" />
+                          </Border>
+                          <Ellipse Width="9" Height="9" Fill="#8B5CF6" Margin="8" IsVisible="{Binding HasFocus}"
+                                   HorizontalAlignment="Left" VerticalAlignment="Bottom" />
                         </Panel>
-                      </Button>
+                      </Border>
 
-                      <StackPanel Grid.Column="1" Spacing="8" Margin="12,0">
-                        <TextBox Text="{Binding Note}" IsVisible="{Binding ShowNote}" FontSize="12"
-                                 Watermark="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.NoteHint}" />
-                        <TextBox Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" Height="62"
-                                 Watermark="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.CaptionHint}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <NumericUpDown Width="130" Value="{Binding Duration}" Minimum="0.5" Maximum="30"
-                                         Increment="0.5" FormatString="0.#" />
-                          <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.Seconds}"
-                                     VerticalAlignment="Center" Foreground="#8C849F" />
-                          <Button Margin="8,0,0,0" Click="OnEditFocus" IsEnabled="{Binding HasImage}" IsVisible="{Binding !IsOutro}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <Ellipse Width="8" Height="8" Fill="#8B5CF6" IsVisible="{Binding HasFocus}" VerticalAlignment="Center" />
-                              <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.Focus}" />
-                            </StackPanel>
-                          </Button>
-                        </StackPanel>
-                      </StackPanel>
-
-                      <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
-                        <TextBlock Text="⠿" FontSize="20" HorizontalAlignment="Center" Cursor="SizeAll"
-                                   Background="Transparent" Foreground="#8C849F" Padding="8,0"
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <TextBlock Text="⠿" FontSize="16" Foreground="#8C849F" Cursor="SizeAll" Background="Transparent"
+                                   Padding="2,0,6,0" VerticalAlignment="Center"
                                    ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.DragToReorder}"
                                    PointerPressed="OnSceneDragStart" />
-                        <Button Classes="small" Content="▲"
-                                ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.MoveUp}"
-                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSceneUpCommand}"
-                                CommandParameter="{Binding}" />
-                        <Button Classes="small" Content="▼"
-                                ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.MoveDown}"
-                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSceneDownCommand}"
-                                CommandParameter="{Binding}" />
-                        <Button Classes="small" Content="✕"
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" Foreground="#D9D3E8" />
+                        <Button Grid.Column="2" Classes="tiny" Content="✕"
                                 ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.Remove}"
                                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveSceneCommand}"
                                 CommandParameter="{Binding}" />
-                      </StackPanel>
-                    </Grid>
+                      </Grid>
+                    </StackPanel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-        </Panel>
-      </DockPanel>
+        </DockPanel>
+      </Border>
 
-      <!-- Preview -->
-      <Border Grid.Column="2" Classes="card" Margin="16,0,0,0" VerticalAlignment="Top">
-        <StackPanel Spacing="12">
-          <TextBlock Classes="section" Text="{Binding Text.Preview}" />
-          <Border Width="268" Height="476" CornerRadius="10" ClipToBounds="True" Background="#000000"
-                  HorizontalAlignment="Center">
-            <Image Source="{Binding PreviewImage}" Stretch="Uniform" />
-          </Border>
-          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Content="{Binding PlayLabel}" Command="{Binding TogglePreviewCommand}" IsEnabled="{Binding HasScenes}" />
-        </StackPanel>
+      <!-- ═══════════════════ Preview ═══════════════════ -->
+      <Border Grid.Column="1" Classes="panel" Margin="12,0" Padding="20">
+        <DockPanel>
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0" IsVisible="{Binding HasScenes}">
+            <Button Classes="accent" Width="46" Height="46" CornerRadius="23" Padding="0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    Command="{Binding TogglePreviewCommand}" ToolTip.Tip="{Binding PlayLabel}">
+              <Panel>
+                <PathIcon Data="{StaticResource PlayIcon}" Width="18" Height="18" IsVisible="{Binding !IsPreviewPlaying}" />
+                <Border Width="14" Height="14" Background="White" CornerRadius="2" IsVisible="{Binding IsPreviewPlaying}" />
+              </Panel>
+            </Button>
+            <ProgressBar Grid.Column="1" Margin="16,0" Height="6" Minimum="0" Maximum="100"
+                         Value="{Binding PlayProgress}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{Binding PlayTime}" MinWidth="80" Foreground="#8C849F"
+                       VerticalAlignment="Center" TextAlignment="Right" />
+          </Grid>
+
+          <Panel>
+            <!-- Empty project: what to do first -->
+            <StackPanel IsVisible="{Binding !HasScenes}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Spacing="16" MaxWidth="420">
+              <Image Source="avares://Promoria/Assets/promoria-128.png" Width="72" Height="72" Opacity="0.9" />
+              <TextBlock Text="{Binding Text.ScenesEmpty}" TextWrapping="Wrap" TextAlignment="Center"
+                         Foreground="#C9C2DA" FontSize="15" />
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                <Button Classes="accent" Padding="16,9" Command="{Binding AddImagesCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource ImageIcon}" />
+                    <TextBlock Text="{Binding Text.AddImages}" />
+                  </StackPanel>
+                </Button>
+                <Button Padding="16,9" Click="OnCaptureWindow" IsVisible="{Binding CanCaptureWindows}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource CaptureIcon}" Width="16" Height="16" />
+                    <TextBlock Text="{Binding Text.CaptureWindow}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+
+            <Border IsVisible="{Binding HasScenes}" CornerRadius="12" ClipToBounds="True"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" BoxShadow="0 12 40 0 #66000000">
+              <Image Source="{Binding PreviewImage}" Stretch="Uniform" />
+            </Border>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <!-- ═══════════════════ Inspector ═══════════════════ -->
+      <Border Grid.Column="2" Classes="panel" Padding="8,6,8,8">
+        <TabControl Classes="inspector">
+
+          <!-- Scene -->
+          <TabItem Header="{Binding Text.TabScene}">
+            <ScrollViewer>
+              <Panel Margin="8,8,8,16">
+                <TextBlock Classes="muted" Text="{Binding Text.NoSceneSelected}" Margin="0,8,0,0"
+                           IsVisible="{Binding SelectedScene, Converter={x:Static ObjectConverters.IsNull}}" />
+
+                <StackPanel Spacing="16" IsVisible="{Binding SelectedScene, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock Classes="section" Text="{Binding Text.OutroLabel}" IsVisible="{Binding SelectedScene.IsOutro}" />
+
+                  <StackPanel Spacing="8" IsVisible="{Binding !SelectedScene.IsOutro}">
+                    <Border Height="170" CornerRadius="10" ClipToBounds="True" Background="#0F0D14">
+                      <Image Source="{Binding SelectedScene.Thumbnail}" Stretch="Uniform" />
+                    </Border>
+                    <Grid ColumnDefinitions="*,8,*">
+                      <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                              Content="{Binding Text.ChangeImage}"
+                              Command="{Binding ChooseSceneImageCommand}" CommandParameter="{Binding SelectedScene}" />
+                      <Button Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                              Click="OnEditSelectedFocus" IsEnabled="{Binding SelectedScene.HasImage}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Ellipse Width="8" Height="8" Fill="#8B5CF6" IsVisible="{Binding SelectedScene.HasFocus}" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Text.Focus}" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                  </StackPanel>
+
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{Binding Text.Caption}" />
+                    <TextBox Text="{Binding SelectedScene.Text}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="74"
+                             Watermark="{Binding Text.CaptionHint}" />
+                  </StackPanel>
+
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{Binding Text.Duration}" />
+                    <NumericUpDown Width="150" HorizontalAlignment="Left" Value="{Binding SelectedScene.Duration}"
+                                   Minimum="0.5" Maximum="30" Increment="0.5" FormatString="0.#" />
+                  </StackPanel>
+
+                  <StackPanel IsVisible="{Binding SelectedScene.ShowNote}">
+                    <TextBlock Classes="label" Text="{Binding Text.NoteLabel}" />
+                    <TextBox Text="{Binding SelectedScene.Note}" Watermark="{Binding Text.NoteHint}"
+                             AcceptsReturn="True" TextWrapping="Wrap" />
+                  </StackPanel>
+                </StackPanel>
+              </Panel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Video -->
+          <TabItem Header="{Binding Text.TabVideo}">
+            <ScrollViewer>
+              <StackPanel Margin="8,8,8,16" Spacing="16">
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.Format}" />
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" />
+                  <TextBlock Classes="label" Text="{Binding Text.AlsoExport}" Margin="0,10,0,2" />
+                  <ItemsControl ItemsSource="{Binding ExtraFormatToggles}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:FormatToggle">
+                        <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding Name}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.Style}" />
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.Transition}" />
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TransitionOptions}" SelectedItem="{Binding SelectedTransition}" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.Effects}" />
+                  <Border Background="#211D2C" CornerRadius="8" Padding="12,10">
+                    <StackPanel Spacing="6">
+                      <ToggleSwitch IsChecked="{Binding Project.DeviceFrame}" OnContent="{Binding Text.DeviceFrame}"
+                                    OffContent="{Binding Text.DeviceFrame}" />
+                      <ToggleSwitch IsChecked="{Binding Project.Highlight}" OnContent="{Binding Text.HighlightFocus}"
+                                    OffContent="{Binding Text.HighlightFocus}" />
+                      <TextBlock Classes="muted" Text="{Binding Text.HighlightHelp}" IsVisible="{Binding Project.Highlight}" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.Music}" />
+                  <Border Background="#211D2C" CornerRadius="8" Padding="12,10">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Text.NoMusic}" IsVisible="{Binding !Project.HasMusic}" Foreground="#8C849F" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Project.MusicName}" IsVisible="{Binding Project.HasMusic}"
+                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Classes="tiny" Content="✕" ToolTip.Tip="{Binding Text.RemoveMusic}"
+                              Command="{Binding RemoveMusicCommand}" IsVisible="{Binding Project.HasMusic}" />
+                    </Grid>
+                  </Border>
+                  <Button Margin="0,8,0,0" Content="{Binding Text.ChooseMusic}" Command="{Binding ChooseMusicCommand}" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.VoiceOver}" />
+                  <Border Background="#211D2C" CornerRadius="8" Padding="12,10">
+                    <StackPanel Spacing="10">
+                      <ToggleSwitch IsChecked="{Binding Project.VoiceEnabled}" OnContent="{Binding Text.VoiceToggle}"
+                                    OffContent="{Binding Text.VoiceToggle}" />
+                      <Grid ColumnDefinitions="*,8,Auto" IsVisible="{Binding Project.VoiceEnabled}">
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Voices}" SelectedItem="{Binding SelectedVoice}" />
+                        <Button Grid.Column="2" Content="{Binding Text.ListenVoice}" Command="{Binding ListenVoiceCommand}"
+                                IsEnabled="{Binding CanListenVoice}" />
+                      </Grid>
+                      <StackPanel Spacing="8" IsVisible="{Binding NeedsVoiceDownload}">
+                        <TextBlock Classes="muted" Text="{Binding Text.VoiceMissing}" />
+                        <Button Content="{Binding Text.VoiceDownload}" Command="{Binding DownloadVoicesCommand}" IsEnabled="{Binding IsIdle}" />
+                      </StackPanel>
+                      <TextBlock Classes="muted" Text="{Binding Text.VoiceHelp}" IsVisible="{Binding Project.VoiceEnabled}" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.VideoName}" />
+                  <TextBox Text="{Binding Project.VideoName}" Watermark="{Binding Text.VideoNameHint}" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- App -->
+          <TabItem Header="{Binding Text.TabApp}">
+            <ScrollViewer>
+              <StackPanel Margin="8,8,8,16" Spacing="16">
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.AppName}" />
+                  <TextBox Text="{Binding Project.AppName}" Watermark="{Binding Text.AppNameHint}" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="Auto,16,*">
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{Binding Text.Logo}" />
+                    <Button Width="72" Height="72" Padding="0" CornerRadius="16" ClipToBounds="True" Background="#211D2C"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                            Command="{Binding ChooseLogoCommand}" ToolTip.Tip="{Binding Text.ChooseLogo}">
+                      <Panel>
+                        <TextBlock Text="+" FontSize="26" Foreground="#4A4359" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   IsVisible="{Binding Project.LogoPreview, Converter={x:Static ObjectConverters.IsNull}}" />
+                        <Image Source="{Binding Project.LogoPreview}" Stretch="UniformToFill" />
+                      </Panel>
+                    </Button>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Classes="label" Text="{Binding Text.AccentColor}" />
+                    <Grid ColumnDefinitions="Auto,10,*">
+                      <Border Width="36" Height="36" CornerRadius="10" Background="{Binding Project.AccentBrush}"
+                              BorderBrush="#3A3548" BorderThickness="1" />
+                      <TextBox Grid.Column="2" Text="{Binding Project.AccentColor}" VerticalAlignment="Center" />
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.Link}" />
+                  <TextBox Text="{Binding Project.Link}" Watermark="{Binding Text.LinkHint}" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.Description}" />
+                  <TextBox Text="{Binding Project.Description}" Watermark="{Binding Text.DescriptionHint}"
+                           AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.VideoLanguage}" />
+                  <ComboBox Width="160" ItemsSource="{Binding Languages}" SelectedItem="{Binding VideoLanguage}" />
+                </StackPanel>
+
+                <Border Background="#211D2C" CornerRadius="10" Padding="14,12">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="muted" Text="{Binding AiStatusText}" />
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Content="{Binding Text.DownloadModel}" Command="{Binding DownloadModelCommand}"
+                            IsVisible="{Binding ShowModelDownload}" IsEnabled="{Binding IsIdle}" />
+                    <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Content="{Binding Text.GenerateTexts}" Command="{Binding GenerateTextsCommand}"
+                            IsVisible="{Binding CanGenerate}" IsEnabled="{Binding IsIdle}" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
       </Border>
     </Grid>
   </DockPanel>
+
+    <!-- ═══════════════════ Settings (overlay) ═══════════════════ -->
+    <Border Background="#B3000000" IsVisible="{Binding IsSettingsOpen}">
+      <Border Width="720" Margin="0,40" Background="#17141F" BorderBrush="#2E2840" BorderThickness="1" CornerRadius="14"
+              HorizontalAlignment="Center" VerticalAlignment="Stretch">
+        <DockPanel>
+          <!-- Header -->
+          <Border DockPanel.Dock="Top" Padding="20,14" BorderBrush="#2A2536" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Image Source="avares://Promoria/Assets/promoria-128.png" Width="26" Height="26" />
+              <TextBlock Text="{Binding Text.Settings}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <!-- Buttons -->
+          <Border DockPanel.Dock="Bottom" Padding="20,12" BorderBrush="#2A2536" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+              <Button Content="{Binding Text.Cancel}" Command="{Binding CancelSettingsCommand}" Padding="18,8" />
+              <Button Classes="accent" Content="{Binding Text.Save}" Command="{Binding SaveSettingsCommand}" Padding="18,8" />
+            </StackPanel>
+          </Border>
+
+          <TabControl Classes="settings" Margin="12,4,12,0" SelectedIndex="{Binding SettingsTabIndex}">
+
+            <!-- General -->
+            <TabItem Header="{Binding Text.TabGeneral}">
+              <ScrollViewer>
+                <StackPanel Margin="8,4,8,16">
+                  <TextBlock Classes="section" Margin="0,18,0,6" Text="{Binding Text.Language}" />
+                  <TextBlock Classes="muted" Margin="0,0,0,8" Text="{Binding Text.LanguageHelp}" />
+                  <ComboBox MinWidth="220" ItemsSource="{Binding Languages}" SelectedItem="{Binding EditLanguage}" />
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+
+            <!-- AI -->
+            <TabItem Header="{Binding Text.TabAi}">
+              <ScrollViewer>
+                <StackPanel Margin="8,4,8,16">
+                  <TextBlock Classes="section" Margin="0,18,0,6" Text="{Binding Text.AiEngine}" />
+                  <TextBlock Classes="muted" Margin="0,0,0,8" Text="{Binding Text.AiHelp}" />
+                  <ComboBox MinWidth="260" ItemsSource="{Binding Providers}" SelectedItem="{Binding EditProvider}" />
+                  <TextBlock Classes="muted" Margin="0,10,0,0" Text="{Binding EditProviderNote}" />
+
+                  <!-- Local model -->
+                  <Border Background="#211D2C" CornerRadius="10" Padding="14,12" Margin="0,16,0,0"
+                          IsVisible="{Binding !EditIsCloud}">
+                    <StackPanel Spacing="10">
+                      <TextBlock Text="{Binding Text.ModelReady}" IsVisible="{Binding EditModelReady}" />
+                      <TextBlock Classes="muted" Text="{Binding Text.ModelMissing}" IsVisible="{Binding EditModelMissing}" />
+                      <Button HorizontalAlignment="Left" Content="{Binding Text.DownloadModel}" Command="{Binding DownloadModelCommand}"
+                              IsVisible="{Binding EditModelMissing}" IsEnabled="{Binding IsIdle}" />
+                      <ProgressBar Minimum="0" Maximum="100" Value="{Binding BusyProgress}" Height="6"
+                                   IsVisible="{Binding IsBusy}" />
+                      <TextBlock Classes="muted" Text="{Binding Status}" IsVisible="{Binding IsBusy}" />
+                    </StackPanel>
+                  </Border>
+
+                  <!-- Cloud service -->
+                  <StackPanel IsVisible="{Binding EditIsCloud}" Spacing="16" Margin="0,16,0,0">
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{Binding Text.ApiKey}" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Text="{Binding EditApiKey}" PasswordChar="•" Watermark="{Binding Text.ApiKeyHint}" />
+                        <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding Text.GetKey}" Command="{Binding OpenKeyPageCommand}" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{Binding Text.ApiModel}" />
+                      <TextBox Width="260" HorizontalAlignment="Left" Text="{Binding EditApiModel}"
+                               Watermark="{Binding EditProvider.DefaultModel}" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+
+            <!-- Shortcuts -->
+            <TabItem Header="{Binding Text.TabShortcuts}">
+              <ScrollViewer>
+                <StackPanel Margin="8,4,8,16">
+                  <TextBlock Classes="section" Margin="0,18,0,6" Text="{Binding Text.TabShortcuts}" />
+                  <TextBlock Classes="muted" Margin="0,0,0,10" Text="{Binding Text.ShortcutsIntro}" />
+                  <Border Background="#211D2C" CornerRadius="10" Padding="16,8">
+                    <ItemsControl ItemsSource="{Binding ShortcutList}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Option">
+                          <Grid ColumnDefinitions="150,*" Margin="0,7">
+                            <Border Background="#2E2840" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left">
+                              <TextBlock Text="{Binding Id}" FontWeight="SemiBold" FontSize="12" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+
+            <!-- About -->
+            <TabItem Header="{Binding Text.About}">
+              <ScrollViewer>
+                <StackPanel Margin="8,28,8,16" Spacing="10" HorizontalAlignment="Center">
+                  <Image Source="avares://Promoria/Assets/promoria-128.png" Width="96" Height="96" HorizontalAlignment="Center" />
+                  <TextBlock Text="Promoria" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding VersionText}" Foreground="#8C849F" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding Text.AboutDescription}" MaxWidth="440"
+                             TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
+                  <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,8,0,0">
+                    <Button Content="{Binding Text.OpenGitHub}" Command="{Binding OpenGitHubCommand}" Padding="18,8" />
+                    <Button Classes="accent" Content="{Binding Text.SupportKofi}" Command="{Binding OpenKofiCommand}" Padding="18,8" />
+                  </StackPanel>
+                  <TextBlock Classes="muted" Text="{Binding Text.AboutCredits}" Margin="0,12,0,0"
+                             TextAlignment="Center" HorizontalAlignment="Center" />
+
+                  <!-- Updates -->
+                  <Border Background="#211D2C" CornerRadius="12" Padding="16" Margin="0,16,0,0" MinWidth="440" MaxWidth="440">
+                    <StackPanel Spacing="10">
+                      <TextBlock Text="{Binding Text.SectionUpdates}" FontWeight="SemiBold" />
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="{Binding Text.CheckUpdates}" Command="{Binding CheckUpdatesCommand}"
+                                IsEnabled="{Binding CanCheckUpdates}" Padding="18,8" />
+                        <Button Classes="accent" Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}"
+                                IsVisible="{Binding UpdateAvailable}" IsEnabled="{Binding CanCheckUpdates}" Padding="18,8" />
+                      </StackPanel>
+                      <ProgressBar Minimum="0" Maximum="100" Value="{Binding UpdateProgress}" Height="6"
+                                   IsVisible="{Binding IsUpdating}" />
+                      <TextBlock Classes="muted" Text="{Binding UpdateStatus}" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+          </TabControl>
+        </DockPanel>
+      </Border>
+    </Border>
+  </Panel>
 </Window>

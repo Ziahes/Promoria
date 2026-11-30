@@ -11,7 +11,8 @@ namespace Promoria.Services;
 /// </summary>
 public sealed class PreviewRenderer : IDisposable
 {
-    private const float Scale = 0.5f;
+    // Big enough to look sharp in the large preview, small enough to play smoothly.
+    private const float Scale = 0.6f;
 
     private readonly BitmapCache _cache = new();
     private readonly FrameDrawer _drawer;

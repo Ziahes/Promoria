@@ -19,6 +19,14 @@ It is released by the Qwen team (Alibaba Cloud) under the Apache License 2.0.
 - Model: https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
 - File downloaded (GGUF): https://huggingface.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF
 
+## Kokoro 82M (voice model)
+
+The natural voice-over uses Kokoro by hexgrad, released under the Apache License 2.0. The model is downloaded the
+first time the user asks for it; its voice files ship with Promoria.
+
+- Model: https://huggingface.co/hexgrad/Kokoro-82M
+- File downloaded (ONNX): https://github.com/Lyrcaxis/KokoroSharpBinaries
+
 ## Libraries
 
 | Library | License |
@@ -28,4 +36,7 @@ It is released by the Qwen team (Alibaba Cloud) under the Apache License 2.0.
 | [SkiaSharp](https://github.com/mono/SkiaSharp) | MIT |
 | [LLamaSharp](https://github.com/SciSharp/LLamaSharp) | MIT |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) (engine shipped with LLamaSharp) | MIT |
+| [KokoroSharp](https://github.com/Lyrcaxis/KokoroSharp) and MisakiSharp | MIT |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT |
+| [NAudio](https://github.com/naudio/NAudio) | MIT |
 | [Inter font](https://github.com/rsms/inter) | SIL Open Font License 1.1 |

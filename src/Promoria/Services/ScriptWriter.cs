@@ -32,46 +32,8 @@ public sealed class ScriptWriter : IDisposable
     private ModelParams? _parameters;
     private LLamaWeights? _weights;
 
-    public static async Task DownloadModelAsync(IProgress<double> progress, CancellationToken cancellationToken)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(ModelPath)!);
-        var partial = ModelPath + ".part";
-
-        try
-        {
-            using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("Promoria");
-            using var response = await http.GetAsync(ModelUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            response.EnsureSuccessStatusCode();
-            var total = response.Content.Headers.ContentLength;
-
-            await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
-            await using (var output = File.Create(partial))
-            {
-                var buffer = new byte[1 << 20];
-                long received = 0;
-                int read;
-                while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
-                {
-                    await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-                    received += read;
-                    if (total > 0)
-                        progress.Report(received * 100.0 / total.Value);
-                }
-            }
-
-            if (total > 0 && new FileInfo(partial).Length != total)
-                throw new IOException("The download was cut off.");
-
-            File.Move(partial, ModelPath, overwrite: true);
-        }
-        catch
-        {
-            // shortcut: a canceled or failed download starts again from zero; resume with Range requests if users complain.
-            try { File.Delete(partial); } catch { /* best effort */ }
-            throw;
-        }
-    }
+    public static Task DownloadModelAsync(IProgress<double> progress, CancellationToken cancellationToken) =>
+        Downloader.DownloadAsync(ModelUrl, ModelPath, progress, cancellationToken);
 
     public Task<GeneratedScript> WriteAsync(ScriptRequest request, CancellationToken cancellationToken) =>
         Task.Run(async () =>
