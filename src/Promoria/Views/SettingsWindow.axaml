@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Promoria.ViewModels"
+        x:Class="Promoria.Views.SettingsWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Text.Settings}"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://Promoria/Assets/promoria.ico"
+        Background="#121018">
+
+  <Window.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#8C849F" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+  </Window.Styles>
+
+  <StackPanel Margin="24" Spacing="18">
+    <StackPanel>
+      <TextBlock Classes="label" Text="{Binding Text.Language}" />
+      <ComboBox Width="180" ItemsSource="{Binding Languages}" SelectedItem="{Binding Text}" />
+    </StackPanel>
+
+    <StackPanel Spacing="12">
+      <StackPanel>
+        <TextBlock Classes="label" Text="{Binding Text.AiEngine}" />
+        <ComboBox Width="240" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" />
+      </StackPanel>
+
+      <StackPanel IsVisible="{Binding IsCloudProvider}" Spacing="12">
+        <StackPanel>
+          <TextBlock Classes="label" Text="{Binding Text.ApiKey}" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox Text="{Binding ApiKey}" PasswordChar="•" Watermark="{Binding Text.ApiKeyHint}" />
+            <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding Text.GetKey}" Command="{Binding OpenKeyPageCommand}" />
+          </Grid>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Classes="label" Text="{Binding Text.ApiModel}" />
+          <TextBox Width="240" HorizontalAlignment="Left" Text="{Binding ApiModel}"
+                   Watermark="{Binding SelectedProvider.DefaultModel}" />
+        </StackPanel>
+      </StackPanel>
+
+      <TextBlock Text="{Binding ProviderNote}" TextWrapping="Wrap" FontSize="12" Foreground="#8C849F" />
+    </StackPanel>
+
+    <Button HorizontalAlignment="Right" Classes="accent" Content="{Binding Text.Close}" Click="OnClose" />
+  </StackPanel>
+</Window>

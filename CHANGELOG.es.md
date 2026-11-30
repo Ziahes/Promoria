@@ -1,0 +1,46 @@
+<p align="center">
+  <a href="CHANGELOG.md">English</a> · <b>Español</b>
+</p>
+
+# Historial de cambios
+
+Todos los cambios importantes de Promoria se documentan en este archivo.
+
+El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
+y este proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
+
+## [0.1.0] - 2026-11-30
+
+Primera versión de Promoria: convierte unas capturas de tu app en un vídeo promocional vertical.
+
+### Añadido
+
+- **Vídeos promocionales verticales**: MP4 de 1080×1920 a 30 fps, con fondo del color de la app, su
+  logo y su nombre, textos animados, fundidos cortos entre escenas y música de fondo opcional que se
+  repite y se desvanece. Se codifica con FFmpeg, que va incluido.
+- **Escenas** a partir de capturas o solo de texto, cada una con su texto y su duración, que se
+  pueden reordenar y quitar.
+- **Zona de enfoque**: marca la parte importante de una captura y la cámara se acerca a ella después
+  de mostrar la pantalla entera.
+- **Capturar ventana**: elige cualquier ventana abierta y Promoria la captura, aunque esté detrás de
+  otras, y guarda la imagen en `Imágenes\Promoria`.
+- **Vista previa en directo** de la escena seleccionada y reproducción del vídeo entero.
+- **Textos escritos por IA**: un gancho inicial, un texto por pantalla y una llamada a la acción
+  final, en inglés o en español.
+  - **IA local** con Qwen3 4B Instruct mediante LLamaSharp: funciona en la CPU, sin internet, tras una
+    descarga única de 2,5 GB.
+  - **IA en la nube** con OpenAI, Google Gemini o Claude usando la clave de API del usuario. Estas
+    ven las capturas. Las claves se guardan cifradas para el usuario de Windows.
+- **Color principal desde el logo**, editable a mano.
+- **Proyectos** guardados como archivos `.promoria`, con un nombre sugerido para el vídeo exportado.
+- Ventana de **Ajustes** con el idioma de la interfaz y el servicio de IA.
+- Interfaz en inglés y español, con el idioma del sistema por defecto.
+- Instalador para Windows y versión portable, los dos autónomos.
+- Licencia MIT, README e historial de cambios bilingües y avisos de terceros.
+
+### Seguridad
+
+- Fijado `Tmds.DBus.Protocol` en la 0.21.3 para evitar la vulnerabilidad
+  [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
+
+[0.1.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.1.0

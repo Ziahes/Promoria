@@ -1,0 +1,121 @@
+<p align="center">
+  <b>English</b> · <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <img src="src/Promoria/Assets/promoria.svg" alt="Promoria" width="140" />
+</p>
+
+<h1 align="center">PROMORIA</h1>
+<p align="center"><b>Promo videos for your apps, made on your desktop.</b><br/>Screenshots in, a vertical video for TikTok, Reels and Shorts out.</p>
+
+---
+
+Promoria turns a few screenshots of your app into a **vertical promo video** ready to post on TikTok,
+Instagram Reels or YouTube Shorts. Describe your app, add your screens, and Promoria writes the texts,
+animates every scene and exports the MP4. No video editor, no timeline.
+
+## ✨ Features
+
+- 🎬 **Vertical video, done for you**: 1080×1920 at 30 fps, with your app's colors, logo and name, animated texts and smooth fades.
+- ✨ **Texts written by AI**: an opening hook, one caption per screen and a closing call to action, in English or Spanish.
+- 🧠 **Local AI included**: a model that runs on your PC, offline and free, downloaded once (2.5 GB). No account needed.
+- ☁️ **Or use the cloud**: OpenAI, Google Gemini or Claude with your own API key. They look at your screenshots and write from what they see.
+- 🔍 **Focus area**: mark the part of a screenshot that matters and the camera zooms into it, so wide screens still read well on a phone.
+- 📸 **Capture a window**: pick any open window and Promoria takes the screenshot for you, even if other windows are on top.
+- 👀 **Live preview**: see every scene as you edit, and play the whole video before exporting.
+- 🎨 **Color from your logo**: choose your logo and the video takes its main color.
+- 🎵 **Background music** that loops if needed and fades out at the end.
+- 💾 **Projects**: save everything in a `.promoria` file and export a new video when your app changes.
+- 🔐 **Your keys stay safe**: API keys are stored encrypted for your Windows user.
+- 🌍 **English and Spanish** interface, switchable from Settings.
+- 🌙 **Clean dark interface**, built with Avalonia.
+
+## 📥 Download
+
+Get it from the [Releases](https://github.com/Ziahes/Promoria/releases/latest) page. No .NET installation required, and FFmpeg is included.
+
+- **Installer** (`Promoria-Setup-…-win-x64.exe`, recommended): adds Promoria to the Start menu, can create a
+  desktop shortcut and can be uninstalled from Windows Settings.
+- **Portable** (`Promoria-…-win-x64.zip`): extract it anywhere and run `Promoria.exe`.
+
+Requires Windows 10 or 11 (64-bit). The local AI works on any modern CPU; 8 GB of RAM or more is recommended.
+
+## 🚀 How it works
+
+1. **Your app**: name, logo and a short description of what it does.
+2. **Scenes**: add screenshots or capture a window. Optionally, mark a focus area and write a note about what each screen shows.
+3. **Texts with AI**: press *Write texts with AI*. Edit anything you like.
+4. **Export video**: choose where to save the MP4 and post it.
+
+## 🛠️ Build from source
+
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download) and [FFmpeg](https://ffmpeg.org) on your PATH
+(for example `winget install Gyan.FFmpeg`).
+
+```bash
+git clone https://github.com/Ziahes/Promoria.git
+cd Promoria
+dotnet run --project src/Promoria
+```
+
+You can also open `Promoria.slnx` in Visual Studio 2022/2026 or Rider.
+
+To build the portable Windows version:
+
+```bash
+dotnet publish src/Promoria -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish/win-x64
+```
+
+The `runtimes` folder next to `Promoria.exe` contains the local AI engine and must be shipped with it,
+together with `ffmpeg.exe`.
+
+To build the installer, publish first, copy `ffmpeg.exe` into `publish/win-x64` and compile the script with
+[Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```bash
+ISCC.exe installer/promoria.iss
+```
+
+## 📁 Project structure
+
+```
+Promoria/
+├─ src/
+│  └─ Promoria/           Avalonia app (MVVM)
+│     ├─ Localization/    Interface texts in English and Spanish
+│     ├─ Models/          Project and scenes
+│     ├─ Services/        Frame drawing, video export, local and cloud AI, window capture and settings
+│     ├─ ViewModels/
+│     ├─ Views/           Main window, focus area, window capture and settings
+│     └─ Assets/
+└─ installer/             Windows installer script (Inno Setup)
+```
+
+- **Adding or fixing texts**: edit `src/Promoria/Localization/UiText.cs` (the same text in every language).
+
+## 💾 Where data is stored
+
+- Settings: `%APPDATA%\Promoria\settings.json` (language, AI service and your encrypted API keys).
+- Local AI model: `%LOCALAPPDATA%\Promoria\models\`.
+- Window captures: `Pictures\Promoria\`.
+
+Your projects and videos are saved wherever you choose.
+
+## 🙌 Credits
+
+- Video encoding by [FFmpeg](https://ffmpeg.org) (GPL-3.0), shipped as a separate program.
+- Local AI with [LLamaSharp](https://github.com/SciSharp/LLamaSharp) and [llama.cpp](https://github.com/ggml-org/llama.cpp),
+  running [Qwen3 4B Instruct](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) (Apache-2.0).
+- Drawing with [SkiaSharp](https://github.com/mono/SkiaSharp), interface built with [Avalonia](https://avaloniaui.net).
+- See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for details.
+
+## ☕ Support
+
+Promoria is free and open source. If it's useful to you and you'd like to support its development, you can buy me a coffee:
+
+[![Support Promoria on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Promoria-FF5E5B?logo=ko-fi&logoColor=white&style=for-the-badge)](https://ko-fi.com/ziahes)
+
+## 📜 License
+
+[MIT](LICENSE) · [Changelog](CHANGELOG.md)

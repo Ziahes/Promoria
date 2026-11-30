@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Promoria.Views.FocusWindow"
+        Width="960" Height="680" MinWidth="600" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://Promoria/Assets/promoria.ico"
+        Background="#121018">
+  <DockPanel Margin="16">
+    <TextBlock x:Name="HelpText" DockPanel.Dock="Top" Margin="0,0,0,12" TextWrapping="Wrap" Foreground="#C9C2DA" />
+
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button x:Name="ClearButton" Click="OnClear" />
+      <Button x:Name="CancelButton" Click="OnCancel" />
+      <Button x:Name="OkButton" Classes="accent" Click="OnOk" />
+    </StackPanel>
+
+    <Panel x:Name="Surface" Background="Transparent" Cursor="Cross" ClipToBounds="True"
+           PointerPressed="OnPointerPressed" PointerMoved="OnPointerMoved" PointerReleased="OnPointerReleased">
+      <Image x:Name="Picture" Stretch="Uniform" />
+      <Canvas IsHitTestVisible="False">
+        <Border x:Name="Selection" IsVisible="False" BorderBrush="#A78BFA" BorderThickness="2"
+                Background="#338B5CF6" CornerRadius="4" />
+      </Canvas>
+    </Panel>
+  </DockPanel>
+</Window>
