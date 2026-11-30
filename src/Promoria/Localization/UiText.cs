@@ -69,6 +69,39 @@ public sealed class UiText
     public required string Capture { get; init; }
     public required string Refresh { get; init; }
     public required string CaptureFailed { get; init; }
+    public required string SectionVideo { get; init; }
+    public required string Format { get; init; }
+    public required string FormatVertical { get; init; }
+    public required string FormatSquare { get; init; }
+    public required string FormatWide { get; init; }
+    public required string Link { get; init; }
+    public required string LinkHint { get; init; }
+    public required string AddOutro { get; init; }
+    public required string OutroLabel { get; init; }
+    public required string Style { get; init; }
+    public required string StyleModern { get; init; }
+    public required string StyleMinimal { get; init; }
+    public required string StyleNeon { get; init; }
+    public required string StyleGradient { get; init; }
+    public required string Transition { get; init; }
+    public required string TransitionFade { get; init; }
+    public required string TransitionSlide { get; init; }
+    public required string TransitionZoom { get; init; }
+    public required string TransitionCut { get; init; }
+    public required string UnsavedTitle { get; init; }
+    public required string UnsavedMessage { get; init; }
+    public required string DontSave { get; init; }
+    public required string DragToReorder { get; init; }
+    public required string About { get; init; }
+    public required string CheckUpdates { get; init; }
+    public required string CheckingUpdates { get; init; }
+    public required string UpToDate { get; init; }
+    public required string UpdateAvailableFormat { get; init; }
+    public required string UpdateCheckFailed { get; init; }
+    public required string UpdateToFormat { get; init; }
+    public required string DownloadingUpdateFormat { get; init; }
+    public required string UpdateFailedFormat { get; init; }
+    public required string ViewReleases { get; init; }
 
     public required string SectionScenes { get; init; }
     public required string AddImages { get; init; }
@@ -165,11 +198,44 @@ public sealed class UiText
         Capture = "Capture",
         Refresh = "Refresh",
         CaptureFailed = "That window could not be captured. Try another one or take a screenshot yourself.",
+        SectionVideo = "Video",
+        Format = "Format",
+        FormatVertical = "Vertical 9:16 · TikTok, Reels, Shorts",
+        FormatSquare = "Square 1:1 · Instagram",
+        FormatWide = "Horizontal 16:9 · YouTube",
+        Link = "Download link",
+        LinkHint = "e.g. github.com/Ziahes/Skywave",
+        AddOutro = "Add closing scene",
+        OutroLabel = "Closing scene",
+        Style = "Style",
+        StyleModern = "Modern",
+        StyleMinimal = "Minimal light",
+        StyleNeon = "Neon",
+        StyleGradient = "Gradient",
+        Transition = "Transition",
+        TransitionFade = "Fade",
+        TransitionSlide = "Slide",
+        TransitionZoom = "Zoom",
+        TransitionCut = "Cut",
+        UnsavedTitle = "Unsaved changes",
+        UnsavedMessage = "Do you want to save the changes to this project?",
+        DontSave = "Don't save",
+        DragToReorder = "Drag to reorder",
+        About = "About",
+        CheckUpdates = "Check for updates",
+        CheckingUpdates = "Checking for updates…",
+        UpToDate = "You have the latest version.",
+        UpdateAvailableFormat = "Promoria {0} is available.",
+        UpdateCheckFailed = "Could not check for updates.",
+        UpdateToFormat = "Update to {0}",
+        DownloadingUpdateFormat = "Downloading update… {0:0}%",
+        UpdateFailedFormat = "The update failed: {0}",
+        ViewReleases = "View releases",
 
         SectionScenes = "Scenes",
         AddImages = "Add screenshots",
         AddTextScene = "Add text scene",
-        ScenesEmpty = "Add screenshots of your app: each one becomes a scene of the video.",
+        ScenesEmpty = "Add screenshots of your app, or drag them here: each one becomes a scene of the video.",
         CaptionHint = "Text shown on screen",
         Seconds = "seconds",
         ChooseImage = "Choose image",
@@ -260,11 +326,44 @@ public sealed class UiText
         Capture = "Capturar",
         Refresh = "Actualizar",
         CaptureFailed = "No se pudo capturar esa ventana. Prueba con otra o haz la captura tú.",
+        SectionVideo = "Vídeo",
+        Format = "Formato",
+        FormatVertical = "Vertical 9:16 · TikTok, Reels, Shorts",
+        FormatSquare = "Cuadrado 1:1 · Instagram",
+        FormatWide = "Horizontal 16:9 · YouTube",
+        Link = "Enlace de descarga",
+        LinkHint = "p. ej. github.com/Ziahes/Skywave",
+        AddOutro = "Añadir escena final",
+        OutroLabel = "Escena final",
+        Style = "Estilo",
+        StyleModern = "Moderno",
+        StyleMinimal = "Minimal claro",
+        StyleNeon = "Neón",
+        StyleGradient = "Degradado",
+        Transition = "Transición",
+        TransitionFade = "Fundido",
+        TransitionSlide = "Deslizar",
+        TransitionZoom = "Zoom",
+        TransitionCut = "Corte",
+        UnsavedTitle = "Cambios sin guardar",
+        UnsavedMessage = "¿Quieres guardar los cambios de este proyecto?",
+        DontSave = "No guardar",
+        DragToReorder = "Arrastra para reordenar",
+        About = "Acerca de",
+        CheckUpdates = "Buscar actualizaciones",
+        CheckingUpdates = "Buscando actualizaciones…",
+        UpToDate = "Tienes la última versión.",
+        UpdateAvailableFormat = "Ya está disponible Promoria {0}.",
+        UpdateCheckFailed = "No se pudo comprobar si hay actualizaciones.",
+        UpdateToFormat = "Actualizar a la {0}",
+        DownloadingUpdateFormat = "Descargando actualización… {0:0} %",
+        UpdateFailedFormat = "La actualización falló: {0}",
+        ViewReleases = "Ver versiones",
 
         SectionScenes = "Escenas",
         AddImages = "Añadir capturas",
         AddTextScene = "Añadir escena de texto",
-        ScenesEmpty = "Añade capturas de tu app: cada una será una escena del vídeo.",
+        ScenesEmpty = "Añade capturas de tu app o arrástralas aquí: cada una será una escena del vídeo.",
         CaptionHint = "Texto que aparece en pantalla",
         Seconds = "segundos",
         ChooseImage = "Elegir imagen",

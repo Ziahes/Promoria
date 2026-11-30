@@ -9,6 +9,32 @@ All notable changes to Promoria are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-30
+
+More ways to make your video: three formats, four styles, transitions, a closing scene with your logo,
+and updates from the app.
+
+### Added
+
+- **Formats**: vertical 9:16 (TikTok, Reels, Shorts), square 1:1 (Instagram) and horizontal 16:9 (YouTube),
+  each with its own layout.
+- **Styles**: Modern, Minimal light, Neon and Gradient, each with its own colors and typeface.
+- **Transitions** between scenes: fade, slide, zoom or cut.
+- **Closing scene**: the logo pops in, followed by the app name, a closing line and the download link in a
+  pill of the app's color. The AI now writes its call to action there.
+- **Download link** field for the app.
+- **Drag and drop**: drop screenshots on the window to add scenes, or a `.promoria` file to open it.
+- **Reorder scenes by dragging** them by their handle.
+- **Unsaved changes**: the title shows a dot, and New, Open and closing the window ask before losing changes.
+- **Updates from the app**: Promoria checks for a new version on launch, and Settings → About can download
+  and install it.
+
+### Changed
+
+- Projects store the paths of screenshots, logo and music relative to the project file, so a project folder
+  can be moved or shared. Older projects open as before.
+- The left column is split into "Your app" and "Video".
+
 ## [0.1.0] - 2026-11-30
 
 Promoria's first release: turn a few screenshots of your app into a vertical promo video.
@@ -43,4 +69,5 @@ Promoria's first release: turn a few screenshots of your app into a vertical pro
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.2.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.1.0

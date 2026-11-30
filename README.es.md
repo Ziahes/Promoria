@@ -17,16 +17,22 @@ anima cada escena y exporta el MP4. Sin editor de vídeo ni línea de tiempo.
 
 ## ✨ Funciones
 
-- 🎬 **Vídeo vertical, hecho por ti**: 1080×1920 a 30 fps, con los colores, el logo y el nombre de tu app, textos animados y fundidos suaves.
+- 🎬 **Vídeo hecho por ti**: hasta 1920 px a 30 fps, con los colores, el logo y el nombre de tu app, textos animados y fundidos suaves.
 - ✨ **Textos escritos por IA**: un gancho inicial, un texto por pantalla y una llamada a la acción final, en inglés o en español.
 - 🧠 **IA local incluida**: un modelo que funciona en tu PC, sin internet y gratis, que se descarga una sola vez (2,5 GB). Sin cuentas.
 - ☁️ **O usa la nube**: OpenAI, Google Gemini o Claude con tu propia clave de API. Miran tus capturas y escriben a partir de lo que ven.
+- 📐 **Tres formatos**: vertical 9:16 para TikTok, Reels y Shorts, cuadrado 1:1 para Instagram y horizontal 16:9 para YouTube.
+- 🎨 **Cuatro estilos**: Moderno, Minimal claro, Neón y Degradado, cada uno con sus colores y su tipografía.
+- 🎞️ **Transiciones** entre escenas: fundido, deslizar, zoom o corte.
+- 🏁 **Escena final** con tu logo, el nombre de la app, una llamada a la acción y tu enlace de descarga.
 - 🔍 **Zona de enfoque**: marca la parte importante de una captura y la cámara se acerca a ella, para que las pantallas anchas se lean bien en el móvil.
 - 📸 **Capturar ventana**: elige cualquier ventana abierta y Promoria hace la captura por ti, aunque haya otras ventanas encima.
 - 👀 **Vista previa en directo**: ve cada escena mientras editas y reproduce el vídeo entero antes de exportar.
 - 🎨 **Color desde tu logo**: elige tu logo y el vídeo toma su color principal.
 - 🎵 **Música de fondo** que se repite si hace falta y se desvanece al final.
-- 💾 **Proyectos**: guárdalo todo en un archivo `.promoria` y exporta un vídeo nuevo cuando tu app cambie.
+- 🖱️ **Arrastrar y soltar** capturas o un proyecto en la ventana, y reordenar escenas arrastrándolas.
+- 💾 **Proyectos**: guárdalo todo en un archivo `.promoria`, junto a tus imágenes, y exporta un vídeo nuevo cuando tu app cambie. Promoria avisa antes de perder cambios sin guardar.
+- ⬆️ **Actualizaciones desde la app**: busca una versión nueva e instálala sin salir de Promoria.
 - 🔐 **Tus claves, seguras**: las claves de API se guardan cifradas para tu usuario de Windows.
 - 🌍 **Interfaz en inglés y español**, cambiable desde Ajustes.
 - 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.

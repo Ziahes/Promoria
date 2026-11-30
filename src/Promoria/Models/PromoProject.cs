@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -18,7 +19,6 @@ public sealed partial class PromoProject : ObservableObject
     [ObservableProperty]
     private string _appName = "";
 
-    // shortcut: paths are stored as absolute paths, so moving the images breaks the project; store them relative to the project file if users need to move projects.
     [ObservableProperty]
     private string? _logoPath;
 
@@ -31,6 +31,22 @@ public sealed partial class PromoProject : ObservableObject
     /// <summary>File name suggested when exporting. Empty means "&lt;app name&gt; promo".</summary>
     [ObservableProperty]
     private string _videoName = "";
+
+    /// <summary>Video shape: "9:16", "1:1" or "16:9" (see <see cref="Services.VideoFormat"/>).</summary>
+    [ObservableProperty]
+    private string _format = Services.VideoFormat.Vertical.Id;
+
+    /// <summary>Where to get the app, shown on the closing scene (e.g. github.com/Ziahes/Skywave).</summary>
+    [ObservableProperty]
+    private string _link = "";
+
+    /// <summary>Look of the video (see <see cref="Services.VideoStyles"/>).</summary>
+    [ObservableProperty]
+    private string _style = Services.VideoStyles.Modern;
+
+    /// <summary>How scenes enter and leave (see <see cref="Services.Transitions"/>).</summary>
+    [ObservableProperty]
+    private string _transition = Services.Transitions.Fade;
 
     /// <summary>What the app does, in the user's words. The AI writes the texts from it.</summary>
     [ObservableProperty]
@@ -70,8 +86,39 @@ public sealed partial class PromoProject : ObservableObject
         OnPropertyChanged(nameof(HasMusic));
     }
 
-    public void Save(string path) => File.WriteAllText(path, JsonSerializer.Serialize(this, JsonOptions));
+    /// <summary>
+    /// Saves the project as JSON. Paths are stored relative to the project file, so a folder with the project
+    /// and its images can be moved or shared. Files on another drive keep their full path.
+    /// </summary>
+    public void Save(string path)
+    {
+        var folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        var json = JsonSerializer.SerializeToNode(this, JsonOptions)!.AsObject();
 
-    public static PromoProject Load(string path) =>
-        JsonSerializer.Deserialize<PromoProject>(File.ReadAllText(path)) ?? new PromoProject();
+        json[nameof(LogoPath)] = Relative(folder, LogoPath);
+        json[nameof(MusicPath)] = Relative(folder, MusicPath);
+        foreach (var scene in json[nameof(Scenes)]!.AsArray())
+            scene![nameof(Scene.ImagePath)] = Relative(folder, scene[nameof(Scene.ImagePath)]?.GetValue<string>());
+
+        File.WriteAllText(path, json.ToJsonString(JsonOptions));
+    }
+
+    public static PromoProject Load(string path)
+    {
+        var folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        var project = JsonSerializer.Deserialize<PromoProject>(File.ReadAllText(path)) ?? new PromoProject();
+
+        project.LogoPath = Absolute(folder, project.LogoPath);
+        project.MusicPath = Absolute(folder, project.MusicPath);
+        foreach (var scene in project.Scenes)
+            scene.ImagePath = Absolute(folder, scene.ImagePath);
+
+        return project;
+    }
+
+    private static string? Relative(string folder, string? path) =>
+        string.IsNullOrEmpty(path) ? path : Path.GetRelativePath(folder, path);
+
+    private static string? Absolute(string folder, string? path) =>
+        string.IsNullOrEmpty(path) || Path.IsPathRooted(path) ? path : Path.GetFullPath(Path.Combine(folder, path));
 }

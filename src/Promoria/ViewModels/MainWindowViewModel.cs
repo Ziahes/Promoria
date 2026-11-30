@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Reflection;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -11,6 +12,8 @@ using Promoria.Models;
 using Promoria.Services;
 
 namespace Promoria.ViewModels;
+
+public enum UnsavedChoice { Save, DontSave, Cancel }
 
 public sealed partial class MainWindowViewModel : ObservableObject
 {
@@ -29,9 +32,75 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _playTimer.Tick += (_, _) => OnPlayTick();
         Text = UiText.FromCode(_settings.Language);
         AttachProject(Project);
+        _ = CheckForUpdates(silent: true);
     }
 
     public IReadOnlyList<UiText> Languages => UiText.All;
+
+    /// <summary>A choice in a list: the id stored in the project and the name shown.</summary>
+    public sealed record Option(string Id, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
+    public IReadOnlyList<Option> Formats =>
+    [
+        new(VideoFormat.Vertical.Id, Text.FormatVertical),
+        new(VideoFormat.Square.Id, Text.FormatSquare),
+        new(VideoFormat.Wide.Id, Text.FormatWide),
+    ];
+
+    public Option SelectedFormat
+    {
+        get => Formats.FirstOrDefault(o => o.Id == Project.Format) ?? Formats[0];
+        set
+        {
+            if (value is null || value.Id == Project.Format)
+                return;
+            Project.Format = value.Id;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<Option> Styles =>
+    [
+        new(VideoStyles.Modern, Text.StyleModern),
+        new(VideoStyles.Minimal, Text.StyleMinimal),
+        new(VideoStyles.Neon, Text.StyleNeon),
+        new(VideoStyles.Gradient, Text.StyleGradient),
+    ];
+
+    public Option SelectedStyle
+    {
+        get => Styles.FirstOrDefault(o => o.Id == Project.Style) ?? Styles[0];
+        set
+        {
+            if (value is null || value.Id == Project.Style)
+                return;
+            Project.Style = value.Id;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<Option> TransitionOptions =>
+    [
+        new(Transitions.Fade, Text.TransitionFade),
+        new(Transitions.Slide, Text.TransitionSlide),
+        new(Transitions.Zoom, Text.TransitionZoom),
+        new(Transitions.Cut, Text.TransitionCut),
+    ];
+
+    public Option SelectedTransition
+    {
+        get => TransitionOptions.FirstOrDefault(o => o.Id == Project.Transition) ?? TransitionOptions[0];
+        set
+        {
+            if (value is null || value.Id == Project.Transition)
+                return;
+            Project.Transition = value.Id;
+            OnPropertyChanged();
+        }
+    }
 
     [ObservableProperty]
     private UiText _text = UiText.English;
@@ -43,6 +112,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title))]
     private string? _projectPath;
+
+    /// <summary>True when the project has changes that are not saved yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
+    private bool _isDirty;
+
+    /// <summary>Asks the user what to do with unsaved changes. Set by the window.</summary>
+    public Func<Task<UnsavedChoice>>? AskSaveChanges { get; set; }
 
     [ObservableProperty]
     private Scene? _selectedScene;
@@ -76,7 +153,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public bool IsIdle => !IsBusy;
 
-    public string Title => ProjectPath is null ? "Promoria" : $"{Path.GetFileNameWithoutExtension(ProjectPath)} — Promoria";
+    public string Title => (IsDirty ? "• " : "")
+        + (ProjectPath is null ? "Promoria" : $"{Path.GetFileNameWithoutExtension(ProjectPath)} — Promoria");
 
     public bool HasScenes => Project.Scenes.Count > 0;
 
@@ -179,6 +257,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(PlayLabel));
         OnPropertyChanged(nameof(AiStatusText));
         OnPropertyChanged(nameof(ProviderNote));
+        foreach (var name in new[] { nameof(Formats), nameof(SelectedFormat), nameof(Styles), nameof(SelectedStyle),
+                     nameof(TransitionOptions), nameof(SelectedTransition), nameof(UpdateButtonText) })
+            OnPropertyChanged(name);
     }
 
     partial void OnProjectChanged(PromoProject? oldValue, PromoProject newValue)
@@ -189,6 +270,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         AttachProject(newValue);
         SelectedScene = newValue.Scenes.FirstOrDefault();
         OnPropertyChanged(nameof(VideoLanguage));
+        OnPropertyChanged(nameof(SelectedFormat));
+        OnPropertyChanged(nameof(SelectedStyle));
+        OnPropertyChanged(nameof(SelectedTransition));
     }
 
     partial void OnSelectedSceneChanged(Scene? oldValue, Scene? newValue)
@@ -202,38 +286,186 @@ public sealed partial class MainWindowViewModel : ObservableObject
         RefreshPreview();
     }
 
+    // ── Updates ────────────────────────────────────────────────────────────
+
+    private static readonly HttpClient UpdateHttp = new() { Timeout = TimeSpan.FromMinutes(10) };
+
+    private static Version CurrentVersion => Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 0, 0);
+
+    /// <summary>Asks the app to close so the downloaded update can install. Set by App.</summary>
+    public event Action? ShutdownRequested;
+
+    public string VersionText => $"Promoria v{CurrentVersion.ToString(3)}";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateAvailable), nameof(UpdateButtonText))]
+    private UpdateInfo? _update;
+
+    [ObservableProperty]
+    private string _updateStatus = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCheckUpdates))]
+    private bool _isUpdating;
+
+    [ObservableProperty]
+    private double _updateProgress;
+
+    public bool UpdateAvailable => Update is { IsNewer: true };
+
+    public bool CanCheckUpdates => !IsUpdating;
+
+    public string UpdateButtonText => string.Format(Text.UpdateToFormat, Update?.LatestTag);
+
+    [RelayCommand]
+    private Task CheckUpdates() => CheckForUpdates(silent: false);
+
+    /// <summary>Looks for a newer release. Silent on startup: only a found update is shown.</summary>
+    private async Task CheckForUpdates(bool silent)
+    {
+        if (!silent)
+            UpdateStatus = Text.CheckingUpdates;
+
+        try
+        {
+            Update = await UpdateChecker.CheckAsync(UpdateHttp, CurrentVersion);
+            if (UpdateAvailable)
+                UpdateStatus = string.Format(Text.UpdateAvailableFormat, Update!.LatestTag);
+            else if (!silent)
+                UpdateStatus = Text.UpToDate;
+        }
+        catch
+        {
+            if (!silent)
+                UpdateStatus = Text.UpdateCheckFailed;
+        }
+    }
+
+    /// <summary>
+    /// Downloads the installer or the portable zip, depending on how Promoria is installed, starts it and closes
+    /// Promoria. When this copy cannot update itself (a development build), opens the release page instead.
+    /// </summary>
+    [RelayCommand]
+    private async Task InstallUpdate()
+    {
+        if (Update is not { IsNewer: true } update)
+            return;
+
+        var kind = AppUpdater.DetectInstallKind();
+        if (AppUpdater.AssetFor(update, kind) is not { } asset)
+        {
+            Process.Start(new ProcessStartInfo(update.ReleaseUrl) { UseShellExecute = true });
+            return;
+        }
+
+        if (!await ConfirmDiscardAsync())
+            return;
+
+        IsUpdating = true;
+        UpdateProgress = 0;
+        var progress = new Progress<double>(value =>
+        {
+            if (!IsUpdating)
+                return;
+            UpdateProgress = value * 100;
+            UpdateStatus = string.Format(Text.DownloadingUpdateFormat, value * 100);
+        });
+
+        try
+        {
+            var path = AppUpdater.DownloadPathFor(asset);
+            await AppUpdater.DownloadAsync(UpdateHttp, asset, path, progress, CancellationToken.None);
+            AppUpdater.Launch(path, kind);
+
+            // The user already chose what to do with unsaved changes.
+            IsDirty = false;
+            ShutdownRequested?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            UpdateStatus = string.Format(Text.UpdateFailedFormat, ex.Message);
+        }
+        finally
+        {
+            IsUpdating = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenReleases() =>
+        Process.Start(new ProcessStartInfo(UpdateChecker.ReleasesUrl) { UseShellExecute = true });
+
     // ── Project ────────────────────────────────────────────────────────────
 
     [RelayCommand]
-    private void NewProject()
+    private async Task NewProject()
     {
+        if (!await ConfirmDiscardAsync())
+            return;
+
         Project = new PromoProject();
         ProjectPath = null;
+        IsDirty = false;
         Status = "";
         LastVideoPath = null;
     }
 
-    [RelayCommand]
-    private async Task OpenProject()
+    /// <summary>
+    /// Before replacing or closing the project: true if it is fine to go on (nothing unsaved, saved now,
+    /// or the user chose not to save), false if the user canceled.
+    /// </summary>
+    public async Task<bool> ConfirmDiscardAsync()
     {
-        var files = await _storage.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            FileTypeFilter = [ProjectFileType()],
-        });
+        if (!IsDirty || AskSaveChanges is null)
+            return true;
 
-        if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path)
+        switch (await AskSaveChanges())
+        {
+            case UnsavedChoice.Save:
+                await SaveProject();
+                return !IsDirty; // still dirty if the user canceled the save dialog
+            case UnsavedChoice.DontSave:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Opens a project from a path, for example one dropped on the window.</summary>
+    public async Task OpenProjectFile(string path)
+    {
+        if (!await ConfirmDiscardAsync())
             return;
 
         try
         {
             Project = PromoProject.Load(path);
             ProjectPath = path;
+            IsDirty = false;
             Status = "";
             LastVideoPath = null;
         }
         catch (Exception ex)
         {
             Status = string.Format(Text.OpenFailedFormat, ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenProject()
+    {
+        if (!await ConfirmDiscardAsync())
+            return;
+
+        var files = await _storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            FileTypeFilter = [ProjectFileType()],
+        });
+
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
+        {
+            IsDirty = false; // already confirmed above
+            await OpenProjectFile(path);
         }
     }
 
@@ -258,6 +490,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             Project.Save(path);
             ProjectPath = path;
+            IsDirty = false;
             Status = string.Format(Text.SavedFormat, Path.GetFileName(path));
         }
         catch (Exception ex)
@@ -320,6 +553,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void AddOutro()
+    {
+        var outro = Project.Scenes.FirstOrDefault(s => s.IsOutro);
+        if (outro is null)
+        {
+            outro = new Scene { IsOutro = true };
+            Project.Scenes.Add(outro);
+        }
+
+        SelectedScene = outro;
+    }
+
+    [RelayCommand]
     private void AddTextScene()
     {
         var scene = new Scene();
@@ -353,6 +599,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var index = Project.Scenes.IndexOf(scene);
         if (index >= 0 && index < Project.Scenes.Count - 1)
             Project.Scenes.Move(index, index + 1);
+    }
+
+    /// <summary>Moves a scene to where another one is, for drag and drop in the list.</summary>
+    public void MoveScene(Scene scene, Scene target)
+    {
+        var from = Project.Scenes.IndexOf(scene);
+        var to = Project.Scenes.IndexOf(target);
+        if (from >= 0 && to >= 0 && from != to)
+            Project.Scenes.Move(from, to);
+        SelectedScene = scene;
     }
 
     [RelayCommand]
@@ -469,7 +725,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task GenerateTexts()
     {
-        var scenes = Project.Scenes.Where(s => !s.IsGenerated).ToList();
+        var scenes = Project.Scenes.Where(s => !s.IsGenerated && !s.IsOutro).ToList();
         if (scenes.Count == 0)
         {
             Status = Text.NeedScenesForAi;
@@ -507,8 +763,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             var hook = new Scene { Text = script.Hook, Duration = 2.5m, IsGenerated = true };
             if (script.Hook.Length > 0)
                 Project.Scenes.Insert(0, hook);
+            // The call to action goes on the closing scene: the user's own one if there is one, or a new one.
             if (script.Cta.Length > 0)
-                Project.Scenes.Add(new Scene { Text = script.Cta, Duration = 2.5m, IsGenerated = true });
+            {
+                if (Project.Scenes.FirstOrDefault(s => s.IsOutro) is { } outro)
+                    outro.Text = script.Cta;
+                else
+                    Project.Scenes.Add(new Scene { Text = script.Cta, IsOutro = true, IsGenerated = true });
+            }
 
             SelectedScene = Project.Scenes.FirstOrDefault();
             Status = Text.WriteDone;
@@ -651,7 +913,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             scene.PropertyChanged -= OnScenePropertyChanged;
     }
 
-    private void OnProjectPropertyChanged(object? sender, PropertyChangedEventArgs e) => RefreshPreview();
+    private void OnProjectPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        IsDirty = true;
+        RefreshPreview();
+    }
 
     private void OnScenesChanged(object? sender, NotifyCollectionChangedEventArgs? e)
     {
@@ -662,6 +928,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             foreach (Scene scene in e.NewItems)
                 scene.PropertyChanged += OnScenePropertyChanged;
 
+        // Attaching a project replays this with no event: that is not a change by the user.
+        if (e is not null)
+            IsDirty = true;
+
         OnPropertyChanged(nameof(HasScenes));
         OnPropertyChanged(nameof(Summary));
         RefreshPreview();
@@ -671,6 +941,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         if (e.PropertyName == nameof(Scene.IsSelected))
             return;
+
+        IsDirty = true;
 
         if (e.PropertyName == nameof(Scene.Duration))
             OnPropertyChanged(nameof(Summary));

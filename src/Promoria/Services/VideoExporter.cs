@@ -25,7 +25,7 @@ public static class VideoExporter
         var totalFrames = frameCounts.Sum();
         var totalSeconds = totalFrames / (double)Fps;
 
-        using var process = StartFfmpeg(musicPath, totalSeconds, outputPath);
+        using var process = StartFfmpeg(video.Format, musicPath, totalSeconds, outputPath);
         var errors = new Queue<string>();
         process.ErrorDataReceived += (_, e) =>
         {
@@ -46,7 +46,7 @@ public static class VideoExporter
             {
                 using var cache = new BitmapCache();
                 var drawer = new FrameDrawer(cache);
-                using var bitmap = new SKBitmap(new SKImageInfo(FrameDrawer.Width, FrameDrawer.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+                using var bitmap = new SKBitmap(new SKImageInfo(video.Format.Width, video.Format.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
                 using var canvas = new SKCanvas(bitmap);
                 var input = process.StandardInput.BaseStream;
                 var written = 0;
@@ -86,7 +86,7 @@ public static class VideoExporter
         }
     }
 
-    private static Process StartFfmpeg(string? musicPath, double totalSeconds, string outputPath)
+    private static Process StartFfmpeg(VideoFormat format, string? musicPath, double totalSeconds, string outputPath)
     {
         var start = new ProcessStartInfo(FindFfmpeg())
         {
@@ -98,7 +98,7 @@ public static class VideoExporter
 
         var args = start.ArgumentList;
         foreach (var arg in new[] { "-hide_banner", "-loglevel", "error", "-y",
-                     "-f", "rawvideo", "-pix_fmt", "bgra", "-s", $"{FrameDrawer.Width}x{FrameDrawer.Height}", "-r", $"{Fps}", "-i", "-" })
+                     "-f", "rawvideo", "-pix_fmt", "bgra", "-s", $"{format.Width}x{format.Height}", "-r", $"{Fps}", "-i", "-" })
             args.Add(arg);
 
         var hasMusic = !string.IsNullOrEmpty(musicPath) && File.Exists(musicPath);

@@ -23,6 +23,13 @@ public sealed partial class Scene : ObservableObject
     /// <summary>True for the opening and closing scenes written by the AI; writing again replaces them.</summary>
     public bool IsGenerated { get; set; }
 
+    /// <summary>The closing scene: big logo, app name, this scene's text and the download link.</summary>
+    public bool IsOutro { get; set; }
+
+    /// <summary>The note for the AI only makes sense on the user's own screens.</summary>
+    [JsonIgnore]
+    public bool ShowNote => !IsGenerated && !IsOutro;
+
     /// <summary>Part of the screenshot the camera zooms into, or null to show it whole.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFocus))]

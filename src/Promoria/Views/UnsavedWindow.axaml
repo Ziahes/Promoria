@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Promoria.Views.UnsavedWindow"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://Promoria/Assets/promoria.ico"
+        Background="#121018">
+  <StackPanel Margin="24" Spacing="20">
+    <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="15" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="DontSaveButton" Click="OnDontSave" />
+      <Button x:Name="CancelButton" Click="OnCancel" IsCancel="True" />
+      <Button x:Name="SaveButton" Classes="accent" Click="OnSave" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

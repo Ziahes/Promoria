@@ -15,22 +15,26 @@ public sealed class PreviewRenderer : IDisposable
 
     private readonly BitmapCache _cache = new();
     private readonly FrameDrawer _drawer;
-    private readonly WriteableBitmap[] _buffers;
+    private WriteableBitmap[] _buffers = [];
+    private VideoFormat? _format;
     private int _next;
 
-    public PreviewRenderer()
-    {
-        _drawer = new FrameDrawer(_cache);
-        var size = new PixelSize((int)(FrameDrawer.Width * Scale), (int)(FrameDrawer.Height * Scale));
-        _buffers =
-        [
-            new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul),
-            new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul),
-        ];
-    }
+    public PreviewRenderer() => _drawer = new FrameDrawer(_cache);
 
     public Bitmap Render(VideoContent video, int sceneIndex, double time)
     {
+        // New bitmaps only when the video changes shape. The old ones may still be on screen, so they are not disposed here.
+        if (_format != video.Format)
+        {
+            _format = video.Format;
+            var size = new PixelSize((int)(video.Format.Width * Scale), (int)(video.Format.Height * Scale));
+            _buffers =
+            [
+                new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul),
+                new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul),
+            ];
+        }
+
         var bitmap = _buffers[_next];
         _next ^= 1;
 

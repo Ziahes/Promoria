@@ -18,6 +18,7 @@ public partial class App : Application
             var viewModel = new MainWindowViewModel(window.StorageProvider);
             window.DataContext = viewModel;
             desktop.MainWindow = window;
+            viewModel.ShutdownRequested += () => desktop.Shutdown();
             desktop.Exit += (_, _) => viewModel.CancelBusy();
         }
 

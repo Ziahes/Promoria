@@ -9,6 +9,33 @@ Todos los cambios importantes de Promoria se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y este proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.2.0] - 2026-11-30
+
+Más formas de hacer tu vídeo: tres formatos, cuatro estilos, transiciones, una escena final con tu logo
+y actualizaciones desde la app.
+
+### Añadido
+
+- **Formatos**: vertical 9:16 (TikTok, Reels, Shorts), cuadrado 1:1 (Instagram) y horizontal 16:9 (YouTube),
+  cada uno con su propia composición.
+- **Estilos**: Moderno, Minimal claro, Neón y Degradado, cada uno con sus colores y su tipografía.
+- **Transiciones** entre escenas: fundido, deslizar, zoom o corte.
+- **Escena final**: el logo entra con un rebote y le siguen el nombre de la app, una frase final y el enlace
+  de descarga en una píldora del color de la app. La IA escribe ahí su llamada a la acción.
+- Campo **Enlace de descarga** de la app.
+- **Arrastrar y soltar**: suelta capturas en la ventana para añadir escenas, o un archivo `.promoria` para abrirlo.
+- **Reordenar escenas arrastrándolas** por su asa.
+- **Cambios sin guardar**: el título muestra un punto, y Nuevo, Abrir y cerrar la ventana preguntan antes de
+  perder cambios.
+- **Actualizaciones desde la app**: Promoria busca una versión nueva al abrirse, y Ajustes → Acerca de puede
+  descargarla e instalarla.
+
+### Cambiado
+
+- Los proyectos guardan las rutas de las capturas, el logo y la música respecto al archivo del proyecto, así
+  que la carpeta de un proyecto se puede mover o compartir. Los proyectos antiguos se abren igual.
+- La columna izquierda se divide en "Tu app" y "Vídeo".
+
 ## [0.1.0] - 2026-11-30
 
 Primera versión de Promoria: convierte unas capturas de tu app en un vídeo promocional vertical.
@@ -43,4 +70,5 @@ Primera versión de Promoria: convierte unas capturas de tu app en un vídeo pro
 - Fijado `Tmds.DBus.Protocol` en la 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.2.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.1.0

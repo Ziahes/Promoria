@@ -17,16 +17,22 @@ animates every scene and exports the MP4. No video editor, no timeline.
 
 ## ✨ Features
 
-- 🎬 **Vertical video, done for you**: 1080×1920 at 30 fps, with your app's colors, logo and name, animated texts and smooth fades.
+- 🎬 **Video, done for you**: up to 1920 px at 30 fps, with your app's colors, logo and name, animated texts and smooth fades.
 - ✨ **Texts written by AI**: an opening hook, one caption per screen and a closing call to action, in English or Spanish.
 - 🧠 **Local AI included**: a model that runs on your PC, offline and free, downloaded once (2.5 GB). No account needed.
 - ☁️ **Or use the cloud**: OpenAI, Google Gemini or Claude with your own API key. They look at your screenshots and write from what they see.
+- 📐 **Three formats**: vertical 9:16 for TikTok, Reels and Shorts, square 1:1 for Instagram and horizontal 16:9 for YouTube.
+- 🎨 **Four styles**: Modern, Minimal light, Neon and Gradient, each with its own colors and typeface.
+- 🎞️ **Transitions** between scenes: fade, slide, zoom or cut.
+- 🏁 **Closing scene** with your logo, the app name, a call to action and your download link.
 - 🔍 **Focus area**: mark the part of a screenshot that matters and the camera zooms into it, so wide screens still read well on a phone.
 - 📸 **Capture a window**: pick any open window and Promoria takes the screenshot for you, even if other windows are on top.
 - 👀 **Live preview**: see every scene as you edit, and play the whole video before exporting.
 - 🎨 **Color from your logo**: choose your logo and the video takes its main color.
 - 🎵 **Background music** that loops if needed and fades out at the end.
-- 💾 **Projects**: save everything in a `.promoria` file and export a new video when your app changes.
+- 🖱️ **Drag and drop** screenshots or a project onto the window, and reorder scenes by dragging them.
+- 💾 **Projects**: save everything in a `.promoria` file, next to your images, and export a new video when your app changes. Promoria warns you before losing unsaved changes.
+- ⬆️ **Updates from the app**: check for a new version and install it without leaving Promoria.
 - 🔐 **Your keys stay safe**: API keys are stored encrypted for your Windows user.
 - 🌍 **English and Spanish** interface, switchable from Settings.
 - 🌙 **Clean dark interface**, built with Avalonia.

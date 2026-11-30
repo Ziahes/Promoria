@@ -48,6 +48,19 @@
       <TextBlock Text="{Binding ProviderNote}" TextWrapping="Wrap" FontSize="12" Foreground="#8C849F" />
     </StackPanel>
 
+    <StackPanel Spacing="10">
+      <TextBlock Classes="label" Text="{Binding Text.About}" />
+      <TextBlock Text="{Binding VersionText}" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="{Binding Text.CheckUpdates}" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding CanCheckUpdates}" />
+        <Button Classes="accent" Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}"
+                IsVisible="{Binding UpdateAvailable}" IsEnabled="{Binding CanCheckUpdates}" />
+        <Button Content="{Binding Text.ViewReleases}" Command="{Binding OpenReleasesCommand}" />
+      </StackPanel>
+      <ProgressBar Minimum="0" Maximum="100" Value="{Binding UpdateProgress}" IsVisible="{Binding IsUpdating}" />
+      <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" FontSize="12" Foreground="#8C849F" />
+    </StackPanel>
+
     <Button HorizontalAlignment="Right" Classes="accent" Content="{Binding Text.Close}" Click="OnClose" />
   </StackPanel>
 </Window>

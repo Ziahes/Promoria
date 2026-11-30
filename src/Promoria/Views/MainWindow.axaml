@@ -53,8 +53,11 @@
           <Button Content="{Binding Text.Save}" Command="{Binding SaveProjectCommand}" />
         </StackPanel>
 
-        <Button Grid.Column="2" Margin="0,0,12,0" VerticalAlignment="Center"
-                Content="{Binding Text.Settings}" Click="OnOpenSettings" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="0,0,12,0" VerticalAlignment="Center">
+          <Button Content="{Binding UpdateButtonText}" Click="OnOpenSettings" IsVisible="{Binding UpdateAvailable}"
+                  Foreground="#C4B5FD" BorderBrush="#8B5CF6" BorderThickness="1" />
+          <Button Content="{Binding Text.Settings}" Click="OnOpenSettings" />
+        </StackPanel>
 
         <Button Grid.Column="3" Classes="accent" Padding="18,8" FontWeight="SemiBold"
                 Content="{Binding Text.Export}" Command="{Binding ExportCommand}" IsEnabled="{Binding IsIdle}" />
@@ -109,6 +112,34 @@
               <TextBox Width="120" Text="{Binding Project.AccentColor}" />
             </StackPanel>
           </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{Binding Text.Link}" />
+            <TextBox Text="{Binding Project.Link}" Watermark="{Binding Text.LinkHint}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Video -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="section" Text="{Binding Text.SectionVideo}" />
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{Binding Text.Format}" />
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,12,*">
+            <StackPanel>
+              <TextBlock Classes="label" Text="{Binding Text.Style}" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="{Binding Text.Transition}" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TransitionOptions}" SelectedItem="{Binding SelectedTransition}" />
+            </StackPanel>
+          </Grid>
 
           <StackPanel>
             <TextBlock Classes="label" Text="{Binding Text.VideoName}" />
@@ -167,6 +198,7 @@
             <Button Content="{Binding Text.AddImages}" Command="{Binding AddImagesCommand}" />
             <Button Content="{Binding Text.CaptureWindow}" Click="OnCaptureWindow" IsVisible="{Binding CanCaptureWindows}" />
             <Button Content="{Binding Text.AddTextScene}" Command="{Binding AddTextSceneCommand}" />
+            <Button Content="{Binding Text.AddOutro}" Command="{Binding AddOutroCommand}" />
           </StackPanel>
         </Grid>
 
@@ -182,8 +214,18 @@
                   <Border Classes="card scene" Classes.selected="{Binding IsSelected}" Margin="0,0,8,10" Padding="12"
                           PointerPressed="OnScenePointerPressed" GotFocus="OnSceneGotFocus">
                     <Grid ColumnDefinitions="200,*,Auto">
+                      <Border Width="192" Height="108" CornerRadius="8" ClipToBounds="True" Background="#2A2636"
+                              IsVisible="{Binding IsOutro}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                          <Border Width="44" Height="44" CornerRadius="10" ClipToBounds="True" HorizontalAlignment="Center">
+                            <Image Source="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Project.LogoPreview}" Stretch="UniformToFill" />
+                          </Border>
+                          <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.OutroLabel}"
+                                     Foreground="#C9C2DA" HorizontalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
                       <Button Width="192" Height="108" Padding="0" CornerRadius="8" ClipToBounds="True"
-                              Background="#2A2636"
+                              Background="#2A2636" IsVisible="{Binding !IsOutro}"
                               HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                               Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ChooseSceneImageCommand}"
                               CommandParameter="{Binding}">
@@ -196,7 +238,7 @@
                       </Button>
 
                       <StackPanel Grid.Column="1" Spacing="8" Margin="12,0">
-                        <TextBox Text="{Binding Note}" IsVisible="{Binding !IsGenerated}" FontSize="12"
+                        <TextBox Text="{Binding Note}" IsVisible="{Binding ShowNote}" FontSize="12"
                                  Watermark="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.NoteHint}" />
                         <TextBox Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" Height="62"
                                  Watermark="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.CaptionHint}" />
@@ -205,7 +247,7 @@
                                          Increment="0.5" FormatString="0.#" />
                           <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.Seconds}"
                                      VerticalAlignment="Center" Foreground="#8C849F" />
-                          <Button Margin="8,0,0,0" Click="OnEditFocus" IsEnabled="{Binding HasImage}">
+                          <Button Margin="8,0,0,0" Click="OnEditFocus" IsEnabled="{Binding HasImage}" IsVisible="{Binding !IsOutro}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                               <Ellipse Width="8" Height="8" Fill="#8B5CF6" IsVisible="{Binding HasFocus}" VerticalAlignment="Center" />
                               <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.Focus}" />
@@ -215,6 +257,10 @@
                       </StackPanel>
 
                       <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Text="⠿" FontSize="20" HorizontalAlignment="Center" Cursor="SizeAll"
+                                   Background="Transparent" Foreground="#8C849F" Padding="8,0"
+                                   ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.DragToReorder}"
+                                   PointerPressed="OnSceneDragStart" />
                         <Button Classes="small" Content="▲"
                                 ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.MoveUp}"
                                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSceneUpCommand}"
