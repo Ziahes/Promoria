@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -128,6 +129,48 @@ public sealed partial class MainWindowViewModel : ObservableObject
             OnPropertyChanged();
         }
     }
+
+    public IReadOnlyList<Option> MusicSourceOptions =>
+    [
+        new(MusicSources.Generated, Text.MusicGenerated),
+        new(MusicSources.File, Text.MusicOwnFile),
+        new(MusicSources.None, Text.NoMusic),
+    ];
+
+    public Option SelectedMusicSource
+    {
+        get => MusicSourceOptions.FirstOrDefault(o => o.Id == Project.MusicSource) ?? MusicSourceOptions[0];
+        set
+        {
+            if (value is null || value.Id == Project.MusicSource)
+                return;
+            Project.MusicSource = value.Id;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<Option> MusicStyleOptions =>
+    [
+        new(MusicStyles.Energy, Text.MusicEnergy),
+        new(MusicStyles.Tech, Text.MusicTech),
+        new(MusicStyles.Chill, Text.MusicChill),
+        new(MusicStyles.Epic, Text.MusicEpic),
+    ];
+
+    public Option SelectedMusicStyle
+    {
+        get => MusicStyleOptions.FirstOrDefault(o => o.Id == Project.MusicStyle) ?? MusicStyleOptions[0];
+        set
+        {
+            if (value is null || value.Id == Project.MusicStyle)
+                return;
+            Project.MusicStyle = value.Id;
+            OnPropertyChanged();
+        }
+    }
+
+    [RelayCommand]
+    private void NewMusicVariation() => Project.MusicSeed = Random.Shared.Next();
 
     [ObservableProperty]
     private UiText _text = UiText.English;
@@ -358,6 +401,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ShortcutList));
         foreach (var name in new[] { nameof(Formats), nameof(SelectedFormat), nameof(ExtraFormatToggles), nameof(Styles), nameof(SelectedStyle),
                      nameof(TransitionOptions), nameof(SelectedTransition), nameof(UpdateButtonText),
+                     nameof(MusicSourceOptions), nameof(SelectedMusicSource), nameof(MusicStyleOptions), nameof(SelectedMusicStyle),
                      nameof(SelectedVoice) })
             OnPropertyChanged(name);
     }
@@ -369,12 +413,90 @@ public sealed partial class MainWindowViewModel : ObservableObject
             DetachProject(oldValue);
         AttachProject(newValue);
         SelectedScene = newValue.Scenes.FirstOrDefault();
+        RefreshProjectChoices();
+    }
+
+    /// <summary>The lists that show a project setting must show the project's value again.</summary>
+    private void RefreshProjectChoices()
+    {
         OnPropertyChanged(nameof(VideoLanguage));
         OnPropertyChanged(nameof(SelectedFormat));
         OnPropertyChanged(nameof(ExtraFormatToggles));
         OnPropertyChanged(nameof(SelectedStyle));
         OnPropertyChanged(nameof(SelectedTransition));
+        OnPropertyChanged(nameof(SelectedMusicSource));
+        OnPropertyChanged(nameof(SelectedMusicStyle));
         OnVoiceChanged();
+    }
+
+    // ── Brand templates ────────────────────────────────────────────────────
+
+    public ObservableCollection<BrandTemplate> Templates { get; } = new(TemplateStore.Load());
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedTemplate))]
+    private BrandTemplate? _selectedTemplate;
+
+    public bool HasTemplates => Templates.Count > 0;
+
+    public bool HasSelectedTemplate => SelectedTemplate is not null;
+
+    /// <summary>Saves the current look as a template named after the app; a template with that name is replaced.</summary>
+    [RelayCommand]
+    private void SaveTemplate()
+    {
+        var name = string.IsNullOrWhiteSpace(Project.AppName) ? Text.TemplateLabel : Project.AppName.Trim();
+        var template = BrandTemplate.From(Project, name);
+        var existing = Templates.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null)
+            Templates[Templates.IndexOf(existing)] = template;
+        else
+            Templates.Add(template);
+
+        if (StoreTemplates())
+        {
+            SelectedTemplate = template;
+            Status = string.Format(Text.TemplateSavedFormat, name);
+        }
+    }
+
+    [RelayCommand]
+    private void ApplyTemplate()
+    {
+        if (SelectedTemplate is not { } template)
+            return;
+
+        StopPreview();
+        template.ApplyTo(Project);
+        RefreshProjectChoices();
+        RefreshPreview();
+        Status = string.Format(Text.TemplateAppliedFormat, template.Name);
+    }
+
+    [RelayCommand]
+    private void DeleteTemplate()
+    {
+        if (SelectedTemplate is not { } template)
+            return;
+
+        Templates.Remove(template);
+        SelectedTemplate = Templates.FirstOrDefault();
+        StoreTemplates();
+    }
+
+    private bool StoreTemplates()
+    {
+        OnPropertyChanged(nameof(HasTemplates));
+        try
+        {
+            TemplateStore.Save(Templates);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Status = string.Format(Text.TemplateSaveFailedFormat, ex.Message);
+            return false;
+        }
     }
 
     partial void OnSelectedSceneChanged(Scene? oldValue, Scene? newValue)
@@ -621,7 +743,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         });
 
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
+        {
             Project.MusicPath = path;
+            Project.MusicSource = MusicSources.File;
+            OnPropertyChanged(nameof(SelectedMusicSource));
+        }
     }
 
     [RelayCommand]
@@ -725,16 +851,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // ── Preview ────────────────────────────────────────────────────────────
 
     [ObservableProperty]
-    private bool _isPreparingVoice;
+    private bool _isPreparingAudio;
 
-    // Counts preview starts and stops, so a voice that finishes preparing after the user pressed stop is not played.
+    // Counts preview starts and stops, so audio that finishes preparing after the user pressed stop is not played.
     private int _previewRun;
 
-    // Pressing again while the voice is being prepared must be possible, to cancel it.
+    // Pressing again while the audio is being prepared must be possible, to cancel it.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task TogglePreview()
     {
-        if (IsPreviewPlaying || IsPreparingVoice)
+        if (IsPreviewPlaying || IsPreparingAudio)
         {
             StopPreview();
             RefreshPreview();
@@ -746,17 +872,39 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         var run = ++_previewRun;
         var video = VideoContent.From(Project);
-        byte[]? track = null;
+        byte[]? voice = null;
+        byte[]? music = null;
+        var withVoice = Project.VoiceEnabled && VoiceId.Length > 0 && !NeedsVoiceDownload;
+        var withMusic = Project.IsMusicGenerated;
+        var musicStyle = Project.MusicStyle;
+        var musicSeed = Project.MusicSeed;
+        var musicGain = Project.MusicVolume / 100;
+        var voiceGain = Project.VoiceVolume / 100;
 
-        // With the voice on, the preview plays it too: it is the best way to check it before exporting.
-        if (Project.VoiceEnabled && VoiceId.Length > 0 && !NeedsVoiceDownload)
+        // The preview plays the voice and the composed music too: it is the best way to check them before exporting.
+        if (withVoice || withMusic)
         {
-            IsPreparingVoice = true;
+            IsPreparingAudio = true;
             var previous = Status;
-            Status = Text.PreparingVoice;
+            Status = withVoice ? Text.PreparingVoice : Text.ComposingMusic;
             try
             {
-                (video, track) = await VoiceOver.BuildTrackAsync(video, VoiceId, GeminiKey, CancellationToken.None);
+                if (withVoice)
+                    (video, voice) = await VoiceOver.BuildTrackAsync(video, VoiceId, GeminiKey, CancellationToken.None);
+                if (withMusic)
+                {
+                    // The voice can make scenes longer, so the music is composed for the final lengths.
+                    var durations = video.Scenes.Select(s => s.Duration).ToList();
+                    var spoken = voice;
+                    music = await Task.Run(() =>
+                    {
+                        var composed = MusicGenerator.Compose(durations, musicStyle, musicSeed);
+                        return spoken is null
+                            ? MusicGenerator.ApplyGain(composed, musicGain)
+                            : MusicGenerator.MixWithVoice(composed, spoken, musicGain, voiceGain);
+                    });
+                }
+
                 Status = previous;
             }
             catch (Exception ex)
@@ -765,7 +913,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
             finally
             {
-                IsPreparingVoice = false;
+                IsPreparingAudio = false;
             }
         }
 
@@ -773,8 +921,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
 
         _playing = video;
-        if (track is not null)
-            VoiceOver.Play(track);
+        if (music is not null)
+            VoiceOver.Play(music, MusicGenerator.SampleRate, MusicGenerator.Channels);
+        else if (voice is not null)
+            VoiceOver.Play(MusicGenerator.ApplyGain(voice, voiceGain));
         _playClock.Restart();
         IsPreviewPlaying = true;
         _playTimer.Start();
@@ -983,11 +1133,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // Copy everything now: the user may keep editing while the video is built.
         var video = VideoContent.From(Project);
-        var music = Project.MusicPath;
+        var music = Project.IsMusicFile ? Project.MusicPath : null;
+        var composeMusic = Project.IsMusicGenerated;
+        var musicVolume = Project.MusicVolume / 100;
+        var voiceVolume = Project.VoiceVolume / 100;
+        var musicStyle = Project.MusicStyle;
+        var musicSeed = Project.MusicSeed;
         var voiceEnabled = Project.VoiceEnabled;
         var voiceId = VoiceId;
         var geminiKey = GeminiKey;
         string? voicePath = null;
+        byte[]? voiceTrack = null;
 
         _busyCancel = new CancellationTokenSource();
         IsBusy = true;
@@ -1020,11 +1176,29 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 Status = Text.RecordingVoice;
                 voicePath = Path.Combine(Path.GetTempPath(), $"promoria-voice-{Guid.NewGuid():N}.wav");
-                video = await VoiceOver.RecordAsync(video, voiceId, geminiKey, voicePath, _busyCancel.Token);
+                (video, voiceTrack) = await VoiceOver.RecordAsync(video, voiceId, geminiKey, voicePath, _busyCancel.Token);
+            }
+
+            if (composeMusic)
+            {
+                Status = Text.ComposingMusic;
+                music = Path.Combine(Path.GetTempPath(), $"promoria-music-{Guid.NewGuid():N}.wav");
+                var durations = video.Scenes.Select(s => s.Duration).ToList();
+                var musicPath = music;
+                var spoken = voiceTrack;
+                await Task.Run(() =>
+                {
+                    // Composed music is lowered under the voice here, exactly as the preview plays it.
+                    var composed = MusicGenerator.Compose(durations, musicStyle, musicSeed);
+                    MusicGenerator.WriteWav(musicPath, spoken is null ? composed : MusicGenerator.DuckUnderVoice(composed, spoken));
+                }, _busyCancel.Token);
             }
 
             for (current = 0; current < formats.Count; current++)
-                await VideoExporter.ExportAsync(video with { Format = formats[current] }, music, voicePath, outputs[current], progress, _busyCancel.Token);
+            {
+                await VideoExporter.ExportAsync(video with { Format = formats[current] }, music, voicePath, outputs[current], progress,
+                    _busyCancel.Token, loopMusic: !composeMusic, musicVolume, voiceVolume);
+            }
 
             LastVideoPath = output;
             Status = formats.Count == 1
@@ -1049,6 +1223,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (voicePath is not null)
             {
                 try { File.Delete(voicePath); } catch { /* temp file: Windows cleans it up eventually */ }
+            }
+
+            if (composeMusic && music is not null)
+            {
+                try { File.Delete(music); } catch { /* temp file, as above */ }
             }
         }
     }

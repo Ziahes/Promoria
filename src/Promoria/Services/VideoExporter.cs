@@ -13,20 +13,24 @@ public static class VideoExporter
 {
     public const int Fps = 30;
 
+
     public static async Task ExportAsync(
         VideoContent video,
         string? musicPath,
         string? voicePath,
         string outputPath,
         IProgress<double> progress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool loopMusic = true,
+        double musicVolume = 1,
+        double voiceVolume = 1)
     {
         var scenes = video.Scenes;
         var frameCounts = scenes.Select(s => Math.Max(1, (int)Math.Round(s.Duration * Fps))).ToArray();
         var totalFrames = frameCounts.Sum();
         var totalSeconds = totalFrames / (double)Fps;
 
-        using var process = StartFfmpeg(video.Format, musicPath, voicePath, totalSeconds, outputPath);
+        using var process = StartFfmpeg(video.Format, musicPath, voicePath, totalSeconds, outputPath, loopMusic, musicVolume, voiceVolume);
         var errors = new Queue<string>();
         process.ErrorDataReceived += (_, e) =>
         {
@@ -87,7 +91,8 @@ public static class VideoExporter
         }
     }
 
-    private static Process StartFfmpeg(VideoFormat format, string? musicPath, string? voicePath, double totalSeconds, string outputPath)
+    private static Process StartFfmpeg(VideoFormat format, string? musicPath, string? voicePath, double totalSeconds, string outputPath, bool loopMusic,
+        double musicVolume, double voiceVolume)
     {
         var start = new ProcessStartInfo(FindFfmpeg())
         {
@@ -104,15 +109,24 @@ public static class VideoExporter
 
         var hasMusic = !string.IsNullOrEmpty(musicPath) && File.Exists(musicPath);
         var hasVoice = !string.IsNullOrEmpty(voicePath) && File.Exists(voicePath);
-        var fadeOut = FormattableString.Invariant($"afade=t=out:st={Math.Max(0, totalSeconds - 1.5):0.###}:d=1.5");
+        // Music made for this video already ends on its own (padded with silence so it never cuts the picture short);
+        // a file from the user loops and fades out.
+        var musicEnd = loopMusic
+            ? FormattableString.Invariant($"afade=t=out:st={Math.Max(0, totalSeconds - 1.5):0.###}:d=1.5")
+            : "apad";
 
-        // The music loops if it is shorter than the video and fades out at the end; under a voice it plays quieter.
         // The voice track is padded with silence so the audio never ends before the picture.
         string? audioGraph = null;
         if (hasMusic)
         {
-            foreach (var arg in new[] { "-stream_loop", "-1", "-i", musicPath! })
-                args.Add(arg);
+            if (loopMusic)
+            {
+                args.Add("-stream_loop");
+                args.Add("-1");
+            }
+
+            args.Add("-i");
+            args.Add(musicPath!);
         }
 
         if (hasVoice)
@@ -121,12 +135,22 @@ public static class VideoExporter
             args.Add(voicePath!);
         }
 
-        if (hasMusic && hasVoice)
-            audioGraph = $"[1:a]volume=0.25,{fadeOut}[m];[2:a]apad[v];[m][v]amix=inputs=2:duration=first:normalize=0[a]";
+        // Composed music arrives already lowered under the voice. A file from the user is lowered by FFmpeg
+        // whenever the voice speaks (side-chain), and comes back up in the pauses. Both then get the user's volumes;
+        // the limiter keeps loud settings from clipping.
+        var music = FormattableString.Invariant($"volume={musicVolume * (hasVoice && loopMusic ? 0.3 : 1):0.###}");
+        var voice = FormattableString.Invariant($"volume={voiceVolume:0.###}");
+        const string limiter = "alimiter=limit=0.95:level=0";
+        if (hasMusic && hasVoice && loopMusic)
+            audioGraph = $"[1:a]{music},{musicEnd}[m0];[2:a]apad,asplit=2[v0][sc];" +
+                         "[m0][sc]sidechaincompress=threshold=0.03:ratio=1.8:attack=300:release=1500[m];" +
+                         $"[v0]{voice}[v];[m][v]amix=inputs=2:duration=first:normalize=0,{limiter}[a]";
+        else if (hasMusic && hasVoice)
+            audioGraph = $"[1:a]{music},{musicEnd}[m];[2:a]{voice},apad[v];[m][v]amix=inputs=2:duration=first:normalize=0,{limiter}[a]";
         else if (hasMusic)
-            audioGraph = $"[1:a]{fadeOut}[a]";
+            audioGraph = $"[1:a]{music},{musicEnd},{limiter}[a]";
         else if (hasVoice)
-            audioGraph = "[1:a]apad[a]";
+            audioGraph = $"[1:a]{voice},apad,{limiter}[a]";
 
         if (audioGraph is not null)
         {

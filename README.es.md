@@ -29,12 +29,15 @@ anima cada escena y exporta el MP4. Sin editor de vídeo ni línea de tiempo.
 - 🔍 **Zona de enfoque**: marca la parte importante de una captura y la cámara se acerca a ella, haciendo crecer la ventana entera, para que las pantallas anchas se lean bien en el móvil.
 - ✨ **Resaltado**: un recuadro brillante marca la zona de enfoque antes de que la cámara se acerque.
 - 💻 **Marco de portátil**: muestra tus capturas en la pantalla de un portátil.
+- 👆 **Cursor animado**: un puntero va hasta la zona de enfoque y hace clic antes de que la cámara se acerque.
+- 🏷️ **Plantillas de marca**: guarda el nombre, logo, color, estilo, efectos, música y voz de tu app, y empieza el próximo vídeo con ellos en un clic.
 - 📸 **Modo captura**: trabaja en tu app y pulsa Ctrl+Alt+P en cada pantalla que quieras; cada captura es una escena.
 - 📦 **Todos los formatos a la vez**: exporta el vídeo vertical, el cuadrado y el horizontal de una sola vez.
 - 📱 **Pensado para TikTok**: el vídeo vertical deja libre lo que tapan los botones y textos de las apps.
 - 👀 **Editor con vista previa grande**: las escenas a la izquierda, el vídeo en el centro y todos los ajustes a la derecha.
 - 🎨 **Color desde tu logo**: elige tu logo y el vídeo toma su color principal.
-- 🎵 **Música de fondo** que se repite si hace falta y se desvanece al final.
+- 🎵 **Música hecha para tu vídeo**: Promoria compone una pista original en cuatro estilos (Energía, Tech, Chill y Épico), con cada cambio de escena a ritmo y un acorde final. Sin licencias. O usa tu propio archivo de música.
+- 🎚️ **Volumen** para la música y la voz; la música solo baja mientras habla la voz.
 - 🖱️ **Arrastrar y soltar** capturas o un proyecto en la ventana, y reordenar escenas arrastrándolas.
 - 💾 **Proyectos**: guárdalo todo en un archivo `.promoria`, junto a tus imágenes, y exporta un vídeo nuevo cuando tu app cambie. Promoria avisa antes de perder cambios sin guardar.
 - ⬆️ **Actualizaciones desde la app**: busca una versión nueva e instálala sin salir de Promoria.
@@ -97,7 +100,7 @@ Promoria/
 │  └─ Promoria/           App de Avalonia (MVVM)
 │     ├─ Localization/    Textos de la interfaz en inglés y español
 │     ├─ Models/          Proyecto y escenas
-│     ├─ Services/        Dibujo de fotogramas, exportación de vídeo, IA local y en la nube, captura de ventanas y ajustes
+│     ├─ Services/        Dibujo de fotogramas, música, exportación de vídeo, IA local y en la nube, captura de ventanas y ajustes
 │     ├─ ViewModels/
 │     ├─ Views/           Ventana principal, zona de enfoque, captura de ventanas y ajustes
 │     └─ Assets/
@@ -109,6 +112,7 @@ Promoria/
 ## 💾 Dónde se guardan los datos
 
 - Ajustes: `%APPDATA%\Promoria\settings.json` (idioma, servicio de IA y tus claves de API cifradas).
+- Plantillas de marca: `%APPDATA%\Promoria\templates.json`.
 - Modelos de IA y de voz: `%LOCALAPPDATA%\Promoria\models\`.
 - Capturas de ventanas: `Imágenes\Promoria\`.
 

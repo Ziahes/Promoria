@@ -28,6 +28,26 @@ public sealed partial class PromoProject : ObservableObject
     [ObservableProperty]
     private string? _musicPath;
 
+    /// <summary>Where the music comes from: composed by Promoria, the user's own file, or none (see <see cref="MusicSources"/>).</summary>
+    [ObservableProperty]
+    private string _musicSource = MusicSources.Generated;
+
+    /// <summary>Style of the composed music (see <see cref="Services.MusicStyles"/>).</summary>
+    [ObservableProperty]
+    private string _musicStyle = Services.MusicStyles.Energy;
+
+    /// <summary>Picks the key, chords and tempo of the composed music; a new one gives another variation.</summary>
+    [ObservableProperty]
+    private int _musicSeed = Random.Shared.Next();
+
+    /// <summary>Music volume in percent (0–150).</summary>
+    [ObservableProperty]
+    private double _musicVolume = 100;
+
+    /// <summary>Voice volume in percent (0–150).</summary>
+    [ObservableProperty]
+    private double _voiceVolume = 100;
+
     /// <summary>File name suggested when exporting. Empty means "&lt;app name&gt; promo".</summary>
     [ObservableProperty]
     private string _videoName = "";
@@ -60,6 +80,10 @@ public sealed partial class PromoProject : ObservableObject
     [ObservableProperty]
     private bool _highlight;
 
+    /// <summary>A mouse pointer moves to the focus area and clicks before the camera zooms in.</summary>
+    [ObservableProperty]
+    private bool _cursor;
+
     /// <summary>Read the texts aloud with a natural voice.</summary>
     [ObservableProperty]
     private bool _voiceEnabled;
@@ -90,6 +114,15 @@ public sealed partial class PromoProject : ObservableObject
     [JsonIgnore]
     public bool HasMusic => !string.IsNullOrEmpty(MusicPath);
 
+    [JsonIgnore]
+    public bool IsMusicGenerated => MusicSource == MusicSources.Generated;
+
+    [JsonIgnore]
+    public bool IsMusicFile => MusicSource == MusicSources.File;
+
+    [JsonIgnore]
+    public bool HasMusicSource => MusicSource != MusicSources.None;
+
     partial void OnLogoPathChanged(string? value)
     {
         var old = LogoPreview;
@@ -104,6 +137,13 @@ public sealed partial class PromoProject : ObservableObject
     {
         OnPropertyChanged(nameof(MusicName));
         OnPropertyChanged(nameof(HasMusic));
+    }
+
+    partial void OnMusicSourceChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsMusicGenerated));
+        OnPropertyChanged(nameof(IsMusicFile));
+        OnPropertyChanged(nameof(HasMusicSource));
     }
 
     /// <summary>
@@ -126,7 +166,12 @@ public sealed partial class PromoProject : ObservableObject
     public static PromoProject Load(string path)
     {
         var folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
-        var project = JsonSerializer.Deserialize<PromoProject>(File.ReadAllText(path)) ?? new PromoProject();
+        var text = File.ReadAllText(path);
+        var project = JsonSerializer.Deserialize<PromoProject>(text) ?? new PromoProject();
+
+        // Projects from before composed music keep what they had: their own file, or silence.
+        if (JsonNode.Parse(text)?[nameof(MusicSource)] is null)
+            project.MusicSource = string.IsNullOrEmpty(project.MusicPath) ? MusicSources.None : MusicSources.File;
 
         project.LogoPath = Absolute(folder, project.LogoPath);
         project.MusicPath = Absolute(folder, project.MusicPath);
@@ -141,4 +186,12 @@ public sealed partial class PromoProject : ObservableObject
 
     private static string? Absolute(string folder, string? path) =>
         string.IsNullOrEmpty(path) || Path.IsPathRooted(path) ? path : Path.GetFullPath(Path.Combine(folder, path));
+}
+
+/// <summary>Where the music of a video comes from.</summary>
+public static class MusicSources
+{
+    public const string Generated = "generated";
+    public const string File = "file";
+    public const string None = "none";
 }

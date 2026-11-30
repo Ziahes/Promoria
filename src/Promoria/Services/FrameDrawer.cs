@@ -48,7 +48,7 @@ public sealed record SceneContent(string? ImagePath, string Text, double Duratio
 
 /// <summary>Everything one video shows.</summary>
 public sealed record VideoContent(
-    VideoFormat Format, string Style, string Transition, bool DeviceFrame, bool Highlight,
+    VideoFormat Format, string Style, string Transition, bool DeviceFrame, bool Highlight, bool Cursor,
     string AppName, string AccentColor, string? LogoPath, string Link, IReadOnlyList<SceneContent> Scenes)
 {
     public double TotalSeconds => Scenes.Sum(s => s.Duration);
@@ -59,6 +59,7 @@ public sealed record VideoContent(
         project.Transition,
         project.DeviceFrame,
         project.Highlight,
+        project.Cursor,
         project.AppName.Trim(),
         project.AccentColor,
         project.LogoPath,
@@ -123,6 +124,8 @@ public sealed class FrameDrawer(BitmapCache cache)
     private string _style = VideoStyles.Modern;
     private bool _deviceFrame;
     private bool _highlight;
+    private bool _cursor;
+    private float _unit = 3;
 
     /// <summary>Draws one frame. <paramref name="sceneIndex"/> can be -1 to draw only the background.</summary>
     public void Draw(SKCanvas canvas, VideoContent video, int sceneIndex, double time)
@@ -132,6 +135,8 @@ public sealed class FrameDrawer(BitmapCache cache)
         _style = video.Style;
         _deviceFrame = video.DeviceFrame;
         _highlight = video.Highlight;
+        _cursor = video.Cursor;
+        _unit = Math.Min(f.Width, f.Height) / 360f;
         (_typeface, _textColor) = _style switch
         {
             VideoStyles.Minimal => (SemiBold, new SKColor(0x17, 0x14, 0x1F)),
@@ -389,8 +394,10 @@ public sealed class FrameDrawer(BitmapCache cache)
         var fitBox = _deviceFrame ? ScaleAround(box, 0.82f) : box;
         var whole = Fit(new SKRect(0, 0, image.Width, image.Height), fitBox);
 
-        // With the highlight on, the camera waits a little so the highlight can be seen first.
-        var zoomStart = _highlight ? Math.Min(1.4f, duration * 0.35f) : Math.Min(0.7f, duration * 0.25f);
+        // With the highlight or the cursor on, the camera waits a little so they can be seen first.
+        var zoomStart = _cursor ? Math.Min(1.6f, duration * 0.4f)
+            : _highlight ? Math.Min(1.4f, duration * 0.35f)
+            : Math.Min(0.7f, duration * 0.25f);
         var zoomLength = Math.Min(1.1f, duration * 0.4f);
         float scale;
         SKPoint anchor, target;
@@ -437,6 +444,9 @@ public sealed class FrameDrawer(BitmapCache cache)
 
         if (_highlight && focus is not null)
             DrawHighlight(canvas, dest, focus, scale, t, zoomStart, zoomLength);
+
+        if (_cursor && focus is not null)
+            DrawCursor(canvas, dest, focus, t, zoomStart, zoomLength);
 
         canvas.Restore();
     }
@@ -551,6 +561,97 @@ public sealed class FrameDrawer(BitmapCache cache)
             Color = _accent.WithAlpha((byte)(255 * show)),
         };
         canvas.DrawRoundRect(ring, line);
+    }
+
+    /// <summary>
+    /// A mouse pointer that glides from a corner of the window to the focus area, clicks just before the camera
+    /// zooms in (with a ripple in the accent color) and stays there until it fades out.
+    /// </summary>
+    private void DrawCursor(SKCanvas canvas, SKRect dest, FocusArea focus, float t, float zoomStart, float zoomLength)
+    {
+        var click = zoomStart - 0.1f;
+        var appear = Math.Min(0.45f, click * 0.3f);
+        var show = Progress(t, appear, 0.2f) * (1 - Progress(t, zoomStart + zoomLength + 0.5f, 0.3f));
+        if (show <= 0)
+            return;
+
+        // Start in the corner farthest from the target, so the pointer travels across the window.
+        var goalX = (float)(focus.X + focus.Width / 2);
+        var goalY = (float)(focus.Y + focus.Height / 2);
+        var startX = goalX > 0.5f ? 0.18f : 0.8f;
+        var startY = goalY > 0.55f ? 0.2f : 0.74f;
+
+        // A slight curve feels like a hand moving the mouse.
+        var m = EaseInOut(Progress(t, appear, Math.Max(0.1f, click - 0.12f - appear)));
+        var bendX = (startY - goalY) * 0.18f;
+        var bendY = (goalX - startX) * 0.18f;
+        var controlX = (startX + goalX) / 2 + bendX;
+        var controlY = (startY + goalY) / 2 + bendY;
+        var u = 1 - m;
+        var x = u * u * startX + 2 * u * m * controlX + m * m * goalX;
+        var y = u * u * startY + 2 * u * m * controlY + m * m * goalY;
+        var tip = new SKPoint(dest.Left + x * dest.Width, dest.Top + y * dest.Height);
+
+        // Click: a ring grows out of the tip and the pointer dips for a moment.
+        var ripple = Progress(t, click, 0.5f);
+        if (ripple is > 0 and < 1)
+        {
+            using var ring = new SKPaint
+            {
+                IsAntialias = true,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = 4 * _unit * (1 - ripple) + 1,
+                Color = _accent.WithAlpha((byte)(230 * (1 - ripple) * show)),
+            };
+            canvas.DrawCircle(tip, (4 + 22 * EaseOut(ripple)) * _unit, ring);
+            using var fill = new SKPaint { IsAntialias = true, Color = _accent.WithAlpha((byte)(70 * (1 - ripple) * show)) };
+            canvas.DrawCircle(tip, (4 + 14 * EaseOut(ripple)) * _unit, fill);
+        }
+
+        var press = Progress(t, click, 0.2f);
+        var size = _unit * 1.25f * (1 - 0.18f * MathF.Sin(press * MathF.PI));
+
+        using var arrow = new SKPath();
+        arrow.MoveTo(0, 0);
+        arrow.LineTo(0, 17);
+        arrow.LineTo(4, 13.2f);
+        arrow.LineTo(6.8f, 19.6f);
+        arrow.LineTo(9.6f, 18.4f);
+        arrow.LineTo(6.8f, 12.2f);
+        arrow.LineTo(12, 12.2f);
+        arrow.Close();
+
+        canvas.Save();
+        canvas.Translate(tip.X, tip.Y);
+        canvas.Scale(size);
+        using (var shadow = new SKPaint
+        {
+            IsAntialias = true,
+            Color = SKColors.Black.WithAlpha((byte)(110 * show)),
+            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 1.6f),
+        })
+        {
+            canvas.Save();
+            canvas.Translate(0.8f, 1.4f);
+            canvas.DrawPath(arrow, shadow);
+            canvas.Restore();
+        }
+
+        using (var body = new SKPaint { IsAntialias = true, Color = SKColors.White.WithAlpha((byte)(255 * show)) })
+            canvas.DrawPath(arrow, body);
+        using (var outline = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 1.2f,
+            StrokeJoin = SKStrokeJoin.Round,
+            Color = new SKColor(0x10, 0x10, 0x14, (byte)(255 * show)),
+        })
+        {
+            canvas.DrawPath(arrow, outline);
+        }
+
+        canvas.Restore();
     }
 
     /// <summary>Neon outline: a blurred ring in the accent color around the shape.</summary>

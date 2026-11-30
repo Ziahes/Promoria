@@ -22,9 +22,29 @@ public sealed class UiText
     public required string ChooseLogo { get; init; }
     public required string AccentColor { get; init; }
     public required string Music { get; init; }
+    public required string TemplateLabel { get; init; }
+    public required string TemplateApply { get; init; }
+    public required string TemplateSave { get; init; }
+    public required string TemplateDelete { get; init; }
+    public required string NoTemplates { get; init; }
+    public required string TemplateHelp { get; init; }
+    public required string TemplateSavedFormat { get; init; }
+    public required string TemplateAppliedFormat { get; init; }
+    public required string TemplateSaveFailedFormat { get; init; }
+    public required string Volume { get; init; }
     public required string ChooseMusic { get; init; }
     public required string NoMusic { get; init; }
     public required string RemoveMusic { get; init; }
+    public required string MusicGenerated { get; init; }
+    public required string MusicOwnFile { get; init; }
+    public required string MusicStyleLabel { get; init; }
+    public required string MusicChill { get; init; }
+    public required string MusicEnergy { get; init; }
+    public required string MusicTech { get; init; }
+    public required string MusicEpic { get; init; }
+    public required string NewMusicVariation { get; init; }
+    public required string MusicGeneratedHelp { get; init; }
+    public required string ComposingMusic { get; init; }
     public required string VideoName { get; init; }
     public required string VideoNameHint { get; init; }
     public required string Preview { get; init; }
@@ -144,6 +164,8 @@ public sealed class UiText
     public required string DeviceFrame { get; init; }
     public required string HighlightFocus { get; init; }
     public required string HighlightHelp { get; init; }
+    public required string AnimatedCursor { get; init; }
+    public required string AnimatedCursorHelp { get; init; }
     public required string PreparingVoice { get; init; }
     public required string AlsoExport { get; init; }
     public required string ExportingManyFormat { get; init; }
@@ -197,9 +219,29 @@ public sealed class UiText
         ChooseLogo = "Choose logo",
         AccentColor = "Main color",
         Music = "Music",
+        TemplateLabel = "Template",
+        TemplateApply = "Apply",
+        TemplateSave = "Save as template",
+        TemplateDelete = "Delete template",
+        NoTemplates = "No templates yet",
+        TemplateHelp = "Keeps the name, logo, colour, link, description, format, style, effects, music and voice, so the next video of this app starts with them.",
+        TemplateSavedFormat = "Template “{0}” saved.",
+        TemplateAppliedFormat = "Template “{0}” applied.",
+        TemplateSaveFailedFormat = "Could not save the template: {0}",
+        Volume = "Volume",
         ChooseMusic = "Choose music",
         NoMusic = "No music",
         RemoveMusic = "Remove music",
+        MusicGenerated = "Composed by Promoria",
+        MusicOwnFile = "My own file",
+        MusicStyleLabel = "Music style",
+        MusicChill = "Chill",
+        MusicEnergy = "Energy",
+        MusicTech = "Tech",
+        MusicEpic = "Epic",
+        NewMusicVariation = "🎲 Another variation",
+        MusicGeneratedHelp = "Made to fit this video: every scene change lands on the beat.",
+        ComposingMusic = "Composing the music…",
         VideoName = "Video file name",
         VideoNameHint = "e.g. Skywave promo",
         Preview = "Preview",
@@ -319,6 +361,8 @@ public sealed class UiText
         DeviceFrame = "Laptop frame",
         HighlightFocus = "Highlight the focus area",
         HighlightHelp = "Before zooming in, a glowing frame marks the focus area of each screenshot that has one.",
+        AnimatedCursor = "Animated cursor",
+        AnimatedCursorHelp = "Before zooming in, a mouse pointer moves to the focus area and clicks, as if someone were using the app.",
         PreparingVoice = "Preparing the voice…",
         AlsoExport = "Also export as",
         ExportingManyFormat = "Exporting video {0} of {1}… {2:0}%",
@@ -371,9 +415,29 @@ public sealed class UiText
         ChooseLogo = "Elegir logo",
         AccentColor = "Color principal",
         Music = "Música",
+        TemplateLabel = "Plantilla",
+        TemplateApply = "Aplicar",
+        TemplateSave = "Guardar como plantilla",
+        TemplateDelete = "Borrar plantilla",
+        NoTemplates = "Aún no hay plantillas",
+        TemplateHelp = "Guarda el nombre, logo, color, enlace, descripción, formato, estilo, efectos, música y voz, para que el próximo vídeo de esta app empiece con ellos.",
+        TemplateSavedFormat = "Plantilla «{0}» guardada.",
+        TemplateAppliedFormat = "Plantilla «{0}» aplicada.",
+        TemplateSaveFailedFormat = "No se pudo guardar la plantilla: {0}",
+        Volume = "Volumen",
         ChooseMusic = "Elegir música",
         NoMusic = "Sin música",
         RemoveMusic = "Quitar música",
+        MusicGenerated = "Compuesta por Promoria",
+        MusicOwnFile = "Mi propio archivo",
+        MusicStyleLabel = "Estilo de música",
+        MusicChill = "Chill",
+        MusicEnergy = "Energía",
+        MusicTech = "Tech",
+        MusicEpic = "Épico",
+        NewMusicVariation = "🎲 Otra variación",
+        MusicGeneratedHelp = "Hecha a medida de este vídeo: cada cambio de escena cae a ritmo.",
+        ComposingMusic = "Componiendo la música…",
         VideoName = "Nombre del vídeo",
         VideoNameHint = "p. ej. Skywave promo",
         Preview = "Vista previa",
@@ -493,6 +557,8 @@ public sealed class UiText
         DeviceFrame = "Marco de portátil",
         HighlightFocus = "Resaltar la zona de enfoque",
         HighlightHelp = "Antes de hacer zoom, un recuadro brillante marca la zona de enfoque en las capturas que la tengan.",
+        AnimatedCursor = "Cursor animado",
+        AnimatedCursorHelp = "Antes de hacer zoom, un puntero va hasta la zona de enfoque y hace clic, como si alguien usara la app.",
         PreparingVoice = "Preparando la voz…",
         AlsoExport = "Exportar también en",
         ExportingManyFormat = "Exportando vídeo {0} de {1}… {2:0} %",

@@ -29,12 +29,15 @@ animates every scene and exports the MP4. No video editor, no timeline.
 - 🔍 **Focus area**: mark the part of a screenshot that matters and the camera zooms into it, with the whole window growing, so wide screens still read well on a phone.
 - ✨ **Highlight**: a glowing frame marks the focus area before the camera moves in.
 - 💻 **Laptop frame**: show your screenshots on the screen of a laptop.
+- 👆 **Animated cursor**: a mouse pointer moves to the focus area and clicks before the camera zooms in.
+- 🏷️ **Brand templates**: save your app's name, logo, colour, style, effects, music and voice, and start the next video with them in one click.
 - 📸 **Capture mode**: work in your app and press Ctrl+Alt+P on every screen you want; each capture becomes a scene.
 - 📦 **All formats at once**: export the vertical, square and horizontal videos in one go.
 - 📱 **Made for TikTok**: the vertical video keeps clear of the buttons and texts the apps draw on top.
 - 👀 **Editor with a big preview**: scenes on the left, the video in the middle and every setting on the right.
 - 🎨 **Color from your logo**: choose your logo and the video takes its main color.
-- 🎵 **Background music** that loops if needed and fades out at the end.
+- 🎵 **Music made for your video**: Promoria composes an original track in four styles (Energy, Tech, Chill and Epic), with every scene change on the beat and a final chord at the end. Nothing to license. Or use your own music file.
+- 🎚️ **Volume** for the music and the voice; the music goes down only while the voice speaks.
 - 🖱️ **Drag and drop** screenshots or a project onto the window, and reorder scenes by dragging them.
 - 💾 **Projects**: save everything in a `.promoria` file, next to your images, and export a new video when your app changes. Promoria warns you before losing unsaved changes.
 - ⬆️ **Updates from the app**: check for a new version and install it without leaving Promoria.
@@ -97,7 +100,7 @@ Promoria/
 │  └─ Promoria/           Avalonia app (MVVM)
 │     ├─ Localization/    Interface texts in English and Spanish
 │     ├─ Models/          Project and scenes
-│     ├─ Services/        Frame drawing, video export, local and cloud AI, window capture and settings
+│     ├─ Services/        Frame drawing, music, video export, local and cloud AI, window capture and settings
 │     ├─ ViewModels/
 │     ├─ Views/           Main window, focus area, window capture and settings
 │     └─ Assets/
@@ -109,6 +112,7 @@ Promoria/
 ## 💾 Where data is stored
 
 - Settings: `%APPDATA%\Promoria\settings.json` (language, AI service and your encrypted API keys).
+- Brand templates: `%APPDATA%\Promoria\templates.json`.
 - Local AI and voice models: `%LOCALAPPDATA%\Promoria\models\`.
 - Window captures: `Pictures\Promoria\`.
 

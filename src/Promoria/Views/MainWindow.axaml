@@ -404,22 +404,42 @@
                       <ToggleSwitch IsChecked="{Binding Project.Highlight}" OnContent="{Binding Text.HighlightFocus}"
                                     OffContent="{Binding Text.HighlightFocus}" />
                       <TextBlock Classes="muted" Text="{Binding Text.HighlightHelp}" IsVisible="{Binding Project.Highlight}" />
+                      <ToggleSwitch IsChecked="{Binding Project.Cursor}" OnContent="{Binding Text.AnimatedCursor}"
+                                    OffContent="{Binding Text.AnimatedCursor}" />
+                      <TextBlock Classes="muted" Text="{Binding Text.AnimatedCursorHelp}" IsVisible="{Binding Project.Cursor}" TextWrapping="Wrap" />
                     </StackPanel>
                   </Border>
                 </StackPanel>
 
                 <StackPanel>
                   <TextBlock Classes="label" Text="{Binding Text.Music}" />
-                  <Border Background="#211D2C" CornerRadius="8" Padding="12,10">
-                    <Grid ColumnDefinitions="*,Auto">
-                      <TextBlock Text="{Binding Text.NoMusic}" IsVisible="{Binding !Project.HasMusic}" Foreground="#8C849F" VerticalAlignment="Center" />
-                      <TextBlock Text="{Binding Project.MusicName}" IsVisible="{Binding Project.HasMusic}"
-                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      <Button Grid.Column="1" Classes="tiny" Content="✕" ToolTip.Tip="{Binding Text.RemoveMusic}"
-                              Command="{Binding RemoveMusicCommand}" IsVisible="{Binding Project.HasMusic}" />
-                    </Grid>
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding MusicSourceOptions}" SelectedItem="{Binding SelectedMusicSource}" />
+                  <Grid Margin="0,8,0,0" ColumnDefinitions="Auto,12,*,8,44" IsVisible="{Binding Project.HasMusicSource}">
+                    <TextBlock Classes="muted" Text="{Binding Text.Volume}" VerticalAlignment="Center" />
+                    <Slider Grid.Column="2" Minimum="0" Maximum="150" Value="{Binding Project.MusicVolume}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Classes="muted" Text="{Binding Project.MusicVolume, StringFormat={}{0:0} %}"
+                               VerticalAlignment="Center" HorizontalAlignment="Right" />
+                  </Grid>
+                  <Border Margin="0,8,0,0" Background="#211D2C" CornerRadius="8" Padding="12,10" IsVisible="{Binding Project.IsMusicGenerated}">
+                    <StackPanel Spacing="8">
+                      <TextBlock Classes="muted" Text="{Binding Text.MusicStyleLabel}" />
+                      <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding MusicStyleOptions}" SelectedItem="{Binding SelectedMusicStyle}" />
+                      <Button Content="{Binding Text.NewMusicVariation}" Command="{Binding NewMusicVariationCommand}" />
+                      <TextBlock Classes="muted" Text="{Binding Text.MusicGeneratedHelp}" TextWrapping="Wrap" />
+                    </StackPanel>
                   </Border>
-                  <Button Margin="0,8,0,0" Content="{Binding Text.ChooseMusic}" Command="{Binding ChooseMusicCommand}" />
+                  <StackPanel Margin="0,8,0,0" IsVisible="{Binding Project.IsMusicFile}">
+                    <Border Background="#211D2C" CornerRadius="8" Padding="12,10">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Text.NoMusic}" IsVisible="{Binding !Project.HasMusic}" Foreground="#8C849F" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Project.MusicName}" IsVisible="{Binding Project.HasMusic}"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="tiny" Content="✕" ToolTip.Tip="{Binding Text.RemoveMusic}"
+                                Command="{Binding RemoveMusicCommand}" IsVisible="{Binding Project.HasMusic}" />
+                      </Grid>
+                    </Border>
+                    <Button Margin="0,8,0,0" Content="{Binding Text.ChooseMusic}" Command="{Binding ChooseMusicCommand}" />
+                  </StackPanel>
                 </StackPanel>
 
                 <StackPanel>
@@ -437,6 +457,12 @@
                         <TextBlock Classes="muted" Text="{Binding Text.VoiceMissing}" />
                         <Button Content="{Binding Text.VoiceDownload}" Command="{Binding DownloadVoicesCommand}" IsEnabled="{Binding IsIdle}" />
                       </StackPanel>
+                      <Grid ColumnDefinitions="Auto,12,*,8,44" IsVisible="{Binding Project.VoiceEnabled}">
+                        <TextBlock Classes="muted" Text="{Binding Text.Volume}" VerticalAlignment="Center" />
+                        <Slider Grid.Column="2" Minimum="0" Maximum="150" Value="{Binding Project.VoiceVolume}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4" Classes="muted" Text="{Binding Project.VoiceVolume, StringFormat={}{0:0} %}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" />
+                      </Grid>
                       <TextBlock Classes="muted" Text="{Binding Text.VoiceHelp}" IsVisible="{Binding Project.VoiceEnabled}" />
                     </StackPanel>
                   </Border>
@@ -454,6 +480,23 @@
           <TabItem Header="{Binding Text.TabApp}">
             <ScrollViewer>
               <StackPanel Margin="8,8,8,16" Spacing="16">
+                <Border Background="#211D2C" CornerRadius="10" Padding="14,12">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="label" Text="{Binding Text.TemplateLabel}" />
+                    <TextBlock Classes="muted" Text="{Binding Text.NoTemplates}" IsVisible="{Binding !HasTemplates}" />
+                    <Grid ColumnDefinitions="*,8,Auto,6,Auto" IsVisible="{Binding HasTemplates}">
+                      <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" />
+                      <Button Grid.Column="2" Content="{Binding Text.TemplateApply}" Command="{Binding ApplyTemplateCommand}"
+                              IsEnabled="{Binding HasSelectedTemplate}" />
+                      <Button Grid.Column="4" Classes="tiny" Content="✕" ToolTip.Tip="{Binding Text.TemplateDelete}"
+                              Command="{Binding DeleteTemplateCommand}" IsEnabled="{Binding HasSelectedTemplate}" />
+                    </Grid>
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Content="{Binding Text.TemplateSave}" Command="{Binding SaveTemplateCommand}" />
+                    <TextBlock Classes="muted" Text="{Binding Text.TemplateHelp}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
                 <StackPanel>
                   <TextBlock Classes="label" Text="{Binding Text.AppName}" />
                   <TextBox Text="{Binding Project.AppName}" Watermark="{Binding Text.AppNameHint}" />

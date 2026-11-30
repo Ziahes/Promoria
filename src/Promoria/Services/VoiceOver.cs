@@ -83,11 +83,14 @@ public static class VoiceOver
         Play(await SpeakAsync(text, voiceId, geminiKey, cancellationToken));
 
     /// <summary>Plays a track made by <see cref="BuildTrackAsync"/> (or one clip) through the speakers.</summary>
-    public static void Play(byte[] pcm)
+    public static void Play(byte[] pcm) => Play(pcm, SampleRate, 1);
+
+    /// <summary>Plays any 16-bit PCM, such as the music mixed with the voice.</summary>
+    public static void Play(byte[] pcm, int sampleRate, int channels)
     {
         Stop();
         _player = new WaveOutEvent();
-        _player.Init(new RawSourceWaveStream(new MemoryStream(pcm), new WaveFormat(SampleRate, 16, 1)));
+        _player.Init(new RawSourceWaveStream(new MemoryStream(pcm), new WaveFormat(sampleRate, 16, channels)));
         _player.Play();
     }
 
@@ -98,13 +101,13 @@ public static class VoiceOver
         _player = null;
     }
 
-    /// <summary>Records the voice track like <see cref="BuildTrackAsync"/> and saves it as a WAV file for FFmpeg.</summary>
-    public static async Task<VideoContent> RecordAsync(
+    /// <summary>Records the voice track like <see cref="BuildTrackAsync"/> and also saves it as a WAV file for FFmpeg.</summary>
+    public static async Task<(VideoContent Video, byte[] Track)> RecordAsync(
         VideoContent video, string voiceId, string? geminiKey, string wavPath, CancellationToken cancellationToken)
     {
         var (adjusted, track) = await BuildTrackAsync(video, voiceId, geminiKey, cancellationToken);
         WriteWav(wavPath, track);
-        return adjusted;
+        return (adjusted, track);
     }
 
     /// <summary>

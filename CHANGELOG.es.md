@@ -9,6 +9,29 @@ Todos los cambios importantes de Promoria se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y este proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.4.0] - 2026-11-30
+
+Música hecha para cada vídeo, un cursor animado y plantillas de marca.
+
+### Añadido
+
+- **Música compuesta por Promoria**: una pista original hecha a medida de cada vídeo, en cuatro estilos (Energía,
+  Tech, Chill y Épico). El tempo se elige para que cada cambio de escena caiga a ritmo, el gancho empieza más suave,
+  la pista sube antes del final y cierra con un acorde. *Otra variación* cambia la tonalidad, los acordes y el tempo.
+  Sin licencias. La vista previa también la reproduce.
+- **Volumen** para la música y para la voz, guardado con cada proyecto.
+- **Cursor animado**: un puntero se desliza hasta la zona de enfoque y hace clic antes de que la cámara se acerque.
+  Se puede activar y desactivar.
+- **Plantillas de marca**: guarda el nombre, logo, color, enlace, descripción, formato, estilo, efectos, música y voz
+  de una app, y aplícalos a un vídeo nuevo con un clic.
+
+### Cambiado
+
+- **La música bajo la voz** solo baja mientras la voz habla, de forma suave, y vuelve a subir para el final. Tu propio
+  archivo de música baja de la misma forma.
+- Un limitador evita que el audio sature al subir los volúmenes.
+- Los proyectos de versiones anteriores conservan su propio archivo de música, o siguen sin música.
+
 ## [0.3.0] - 2026-11-30
 
 Un editor nuevo, voces naturales y capturas más rápidas.
