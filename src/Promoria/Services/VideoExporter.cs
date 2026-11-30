@@ -11,7 +11,7 @@ public sealed class FfmpegMissingException() : Exception("FFmpeg not found");
 /// </summary>
 public static class VideoExporter
 {
-    public const int Fps = 30;
+    public const int DefaultFps = 30;
 
 
     public static async Task ExportAsync(
@@ -23,14 +23,15 @@ public static class VideoExporter
         CancellationToken cancellationToken,
         bool loopMusic = true,
         double musicVolume = 1,
-        double voiceVolume = 1)
+        double voiceVolume = 1,
+        int fps = DefaultFps)
     {
         var scenes = video.Scenes;
-        var frameCounts = scenes.Select(s => Math.Max(1, (int)Math.Round(s.Duration * Fps))).ToArray();
+        var frameCounts = scenes.Select(s => Math.Max(1, (int)Math.Round(s.Duration * fps))).ToArray();
         var totalFrames = frameCounts.Sum();
-        var totalSeconds = totalFrames / (double)Fps;
+        var totalSeconds = totalFrames / (double)fps;
 
-        using var process = StartFfmpeg(video.Format, musicPath, voicePath, totalSeconds, outputPath, loopMusic, musicVolume, voiceVolume);
+        using var process = StartFfmpeg(video.Format, musicPath, voicePath, totalSeconds, outputPath, loopMusic, musicVolume, voiceVolume, fps);
         var errors = new Queue<string>();
         process.ErrorDataReceived += (_, e) =>
         {
@@ -61,7 +62,7 @@ public static class VideoExporter
                     for (var frame = 0; frame < frameCounts[i]; frame++)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        drawer.Draw(canvas, video, i, frame / (double)Fps);
+                        drawer.Draw(canvas, video, i, frame / (double)fps);
                         canvas.Flush();
                         input.Write(bitmap.GetPixelSpan());
                         progress.Report(++written * 100.0 / totalFrames);
@@ -92,7 +93,7 @@ public static class VideoExporter
     }
 
     private static Process StartFfmpeg(VideoFormat format, string? musicPath, string? voicePath, double totalSeconds, string outputPath, bool loopMusic,
-        double musicVolume, double voiceVolume)
+        double musicVolume, double voiceVolume, int fps)
     {
         var start = new ProcessStartInfo(FindFfmpeg())
         {
@@ -104,7 +105,7 @@ public static class VideoExporter
 
         var args = start.ArgumentList;
         foreach (var arg in new[] { "-hide_banner", "-loglevel", "error", "-y",
-                     "-f", "rawvideo", "-pix_fmt", "bgra", "-s", $"{format.Width}x{format.Height}", "-r", $"{Fps}", "-i", "-" })
+                     "-f", "rawvideo", "-pix_fmt", "bgra", "-s", $"{format.Width}x{format.Height}", "-r", $"{fps}", "-i", "-" })
             args.Add(arg);
 
         var hasMusic = !string.IsNullOrEmpty(musicPath) && File.Exists(musicPath);
@@ -173,8 +174,8 @@ public static class VideoExporter
         }
     }
 
-    // shortcut: uses ffmpeg.exe next to Promoria or the one on PATH; the installer will ship its own copy.
-    private static string FindFfmpeg()
+    /// <summary>The ffmpeg.exe next to Promoria (the installer ships one), or the one on PATH.</summary>
+    internal static string FindFfmpeg()
     {
         var local = Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe");
         return File.Exists(local) ? local : "ffmpeg";

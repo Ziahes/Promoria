@@ -17,21 +17,24 @@ anima cada escena y exporta el MP4. Sin editor de vídeo ni línea de tiempo.
 
 ## ✨ Funciones
 
-- 🎬 **Vídeo hecho por ti**: hasta 1920 px a 30 fps, con los colores, el logo y el nombre de tu app, textos animados y fundidos suaves.
+- 🎬 **Vídeo hecho por ti**: hasta 1920 px a 30 o 60 fps, con los colores, el logo y el nombre de tu app, textos animados y fundidos suaves.
 - ✨ **Textos escritos por IA**: un gancho inicial, un texto por pantalla y una llamada a la acción final, en inglés o en español.
 - 🧠 **IA local incluida**: un modelo que funciona en tu PC, sin internet y gratis, que se descarga una sola vez (2,5 GB). Sin cuentas.
 - ☁️ **O usa la nube**: OpenAI, Google Gemini o Claude con tu propia clave de API. Miran tus capturas y escriben a partir de lo que ven.
 - 📐 **Tres formatos**: vertical 9:16 para TikTok, Reels y Shorts, cuadrado 1:1 para Instagram y horizontal 16:9 para YouTube.
 - 🎨 **Cuatro estilos**: Moderno, Minimal claro, Neón y Degradado, cada uno con sus colores y su tipografía.
 - 🎞️ **Transiciones** entre escenas: fundido, deslizar, zoom o corte.
+- 🔤 **Animaciones del texto**: subir, máquina de escribir, palabra a palabra, deslizar o rebote.
+- 🌌 **Fondos animados**: degradado que fluye, partículas o luces, y una **apertura con tu logo**.
 - 🏁 **Escena final** con tu logo, el nombre de la app, una llamada a la acción y tu enlace de descarga.
 - 🗣️ **Voz natural**: los textos leídos por voces naturales que funcionan en tu PC (Kokoro), o por voces de Gemini con tu clave. Escúchalas en la vista previa.
-- 🔍 **Zona de enfoque**: marca la parte importante de una captura y la cámara se acerca a ella, haciendo crecer la ventana entera, para que las pantallas anchas se lean bien en el móvil.
+- 🔍 **Zonas de enfoque**: marca hasta tres partes importantes de una captura y la cámara se acerca a cada una por turnos, haciendo crecer la ventana entera, para que las pantallas anchas se lean bien en el móvil.
 - ✨ **Resaltado**: un recuadro brillante marca la zona de enfoque antes de que la cámara se acerque.
 - 💻 **Marco de portátil**: muestra tus capturas en la pantalla de un portátil.
 - 👆 **Cursor animado**: un puntero va hasta la zona de enfoque y hace clic antes de que la cámara se acerque.
 - 🏷️ **Plantillas de marca**: guarda el nombre, logo, color, estilo, efectos, música y voz de tu app, y empieza el próximo vídeo con ellos en un clic.
 - 📸 **Modo captura**: trabaja en tu app y pulsa Ctrl+Alt+P en cada pantalla que quieras; cada captura es una escena.
+- 🎥 **Clips de vídeo**: graba tu app con Ctrl+Alt+R en el modo captura, o añade tus propios vídeos, y úsalos como escenas.
 - 📦 **Todos los formatos a la vez**: exporta el vídeo vertical, el cuadrado y el horizontal de una sola vez.
 - 📱 **Pensado para TikTok**: el vídeo vertical deja libre lo que tapan los botones y textos de las apps.
 - 👀 **Editor con vista previa grande**: las escenas a la izquierda, el vídeo en el centro y todos los ajustes a la derecha.
@@ -42,7 +45,8 @@ anima cada escena y exporta el MP4. Sin editor de vídeo ni línea de tiempo.
 - 💾 **Proyectos**: guárdalo todo en un archivo `.promoria`, junto a tus imágenes, y exporta un vídeo nuevo cuando tu app cambie. Promoria avisa antes de perder cambios sin guardar.
 - ⬆️ **Actualizaciones desde la app**: busca una versión nueva e instálala sin salir de Promoria.
 - 🔐 **Tus claves, seguras**: las claves de API se guardan cifradas para tu usuario de Windows.
-- ⌨️ **Atajos de teclado**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E y Ctrl+Alt+P.
+- ↩️ **Deshacer y rehacer** cualquier cambio.
+- ⌨️ **Atajos de teclado**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E, Ctrl+Z, Ctrl+Y, Ctrl+Alt+P y Ctrl+Alt+R.
 - 🌍 **Interfaz en inglés y español**, cambiable desde Ajustes.
 - 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.
 
@@ -59,7 +63,7 @@ Necesita Windows 10 u 11 (64 bits). La IA local funciona en cualquier procesador
 ## 🚀 Cómo funciona
 
 1. **Tu app**: nombre, logo y una descripción corta de lo que hace.
-2. **Escenas**: añade capturas o captura una ventana. Si quieres, marca una zona de enfoque y escribe una nota sobre lo que se ve en cada pantalla.
+2. **Escenas**: añade capturas o clips, o captura una ventana. Si quieres, marca zonas de enfoque y escribe una nota sobre lo que se ve en cada pantalla.
 3. **Textos con IA**: pulsa *Escribir textos con IA*. Edita lo que quieras.
 4. **Exportar vídeo**: elige dónde guardar el MP4 y publícalo.
 
@@ -102,7 +106,7 @@ Promoria/
 │     ├─ Models/          Proyecto y escenas
 │     ├─ Services/        Dibujo de fotogramas, música, exportación de vídeo, IA local y en la nube, captura de ventanas y ajustes
 │     ├─ ViewModels/
-│     ├─ Views/           Ventana principal, zona de enfoque, captura de ventanas y ajustes
+│     ├─ Views/           Ventana principal, zonas de enfoque, captura de ventanas y ajustes
 │     └─ Assets/
 └─ installer/             Script del instalador de Windows (Inno Setup)
 ```

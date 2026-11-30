@@ -55,6 +55,28 @@ public sealed class UiText
     public required string FocusHelp { get; init; }
     public required string FocusOk { get; init; }
     public required string FocusClear { get; init; }
+    public required string ImageOrClipFileType { get; init; }
+    public required string ClipFileType { get; init; }
+    public required string RecordingClip { get; init; }
+    public required string UndoTip { get; init; }
+    public required string RedoTip { get; init; }
+    public required string IntroToggle { get; init; }
+    public required string IntroHelp { get; init; }
+    public required string BackgroundLabel { get; init; }
+    public required string BackgroundStill { get; init; }
+    public required string BackgroundFlow { get; init; }
+    public required string BackgroundParticles { get; init; }
+    public required string BackgroundLights { get; init; }
+    public required string FpsLabel { get; init; }
+    public required string Fps30 { get; init; }
+    public required string Fps60 { get; init; }
+    public required string TextAnimation { get; init; }
+    public required string AnimationRise { get; init; }
+    public required string AnimationTypewriter { get; init; }
+    public required string AnimationWords { get; init; }
+    public required string AnimationSlide { get; init; }
+    public required string AnimationBounce { get; init; }
+    public required string FocusRemoveLast { get; init; }
     public required string SectionAi { get; init; }
     public required string Description { get; init; }
     public required string DescriptionHint { get; init; }
@@ -249,9 +271,31 @@ public sealed class UiText
         Stop = "■  Stop",
         Focus = "Focus area",
         FocusTitle = "Focus area",
-        FocusHelp = "Drag over the part of the screenshot that matters. The video shows the whole screenshot first and then zooms into that part.",
+        FocusHelp = "Drag over the parts of the screenshot that matter, up to three. The video shows the whole screenshot first, zooms into area 1 and then travels to the next ones in order.",
         FocusOk = "Save",
         FocusClear = "No focus",
+        ImageOrClipFileType = "Screenshots and clips",
+        ClipFileType = "Video clips",
+        RecordingClip = "Recording a clip… Press Ctrl+Alt+R again to stop (60 s at most).",
+        UndoTip = "Undo (Ctrl+Z)",
+        RedoTip = "Redo (Ctrl+Y)",
+        IntroToggle = "Opening with logo",
+        IntroHelp = "The video starts with your logo and the app name, animated, for 2 seconds.",
+        BackgroundLabel = "Background",
+        BackgroundStill = "Still",
+        BackgroundFlow = "Flowing colour",
+        BackgroundParticles = "Particles",
+        BackgroundLights = "Lights",
+        FpsLabel = "Frame rate",
+        Fps30 = "30 fps",
+        Fps60 = "60 fps (smoother, takes longer to export)",
+        TextAnimation = "Text animation",
+        AnimationRise = "Rise",
+        AnimationTypewriter = "Typewriter",
+        AnimationWords = "Word by word",
+        AnimationSlide = "Slide in",
+        AnimationBounce = "Bounce",
+        FocusRemoveLast = "Remove last",
         SectionAi = "Texts with AI",
         Description = "What does your app do?",
         DescriptionHint = "e.g. Internet radio with thousands of stations, free and without ads. Download it on GitHub.",
@@ -321,8 +365,8 @@ public sealed class UiText
         ViewReleases = "View releases",
         StartCaptureMode = "Capture mode (Ctrl+Alt+P)",
         CaptureModeTitle = "Capture mode",
-        CaptureModeHint = "Press Ctrl+Alt+P in your app to capture the window in front.",
-        CapturedFormat = "Captures added: {0}. Press Ctrl+Alt+P for another.",
+        CaptureModeHint = "In your app, press Ctrl+Alt+P to capture the window in front, or Ctrl+Alt+R to record a clip of it.",
+        CapturedFormat = "Added: {0}. Ctrl+Alt+P for a screenshot, Ctrl+Alt+R for a clip.",
         StopCapture = "Stop",
         HotkeyBusy = "Another app is already using Ctrl+Alt+P. Close it and try again.",
         CaptureModeDoneFormat = "Capture mode finished: {0} scenes added.",
@@ -341,7 +385,7 @@ public sealed class UiText
         LanguageHelp = "Language of Promoria's menus and buttons. The language of each video is chosen in its App tab.",
         AiHelp = "Who writes the texts of your videos.",
         ShortcutsIntro = "Keyboard shortcuts to work faster.",
-        ShortcutsHelp = "Ctrl + N\tNew project\nCtrl + O\tOpen project\nCtrl + S\tSave project\nCtrl + E\tExport video\nCtrl + Alt + P\tCapture the window in front (capture mode, works in any app)",
+        ShortcutsHelp = "Ctrl + N\tNew project\nCtrl + O\tOpen project\nCtrl + S\tSave project\nCtrl + E\tExport video\nCtrl + Z\tUndo\nCtrl + Y\tRedo\nCtrl + Alt + P\tCapture the window in front (capture mode, works in any app)\nCtrl + Alt + R\tRecord a clip of the window in front (capture mode)",
         AboutDescription = "Turn screenshots of your app into promo videos for TikTok, Reels, Shorts and YouTube, with the texts written by AI.",
         OpenGitHub = "GitHub",
         SupportKofi = "Support on Ko-fi",
@@ -369,7 +413,7 @@ public sealed class UiText
         ExportDoneManyFormat = "{0} videos saved in {1}",
 
         SectionScenes = "Scenes",
-        AddImages = "Add screenshots",
+        AddImages = "Add screenshots or clips",
         AddTextScene = "Add text scene",
         ScenesEmpty = "Add screenshots of your app, or drag them here: each one becomes a scene of the video.",
         CaptionHint = "Text shown on screen",
@@ -445,9 +489,31 @@ public sealed class UiText
         Stop = "■  Parar",
         Focus = "Zona de enfoque",
         FocusTitle = "Zona de enfoque",
-        FocusHelp = "Arrastra sobre la parte importante de la captura. El vídeo muestra primero la captura entera y luego hace zoom a esa parte.",
+        FocusHelp = "Arrastra sobre las partes importantes de la captura, hasta tres. El vídeo muestra primero la captura entera, hace zoom a la zona 1 y luego viaja a las siguientes en orden.",
         FocusOk = "Guardar",
         FocusClear = "Sin enfoque",
+        ImageOrClipFileType = "Capturas y clips",
+        ClipFileType = "Clips de vídeo",
+        RecordingClip = "Grabando un clip… Pulsa Ctrl+Alt+R otra vez para parar (60 s como máximo).",
+        UndoTip = "Deshacer (Ctrl+Z)",
+        RedoTip = "Rehacer (Ctrl+Y)",
+        IntroToggle = "Apertura con logo",
+        IntroHelp = "El vídeo empieza con tu logo y el nombre de la app, animados, durante 2 segundos.",
+        BackgroundLabel = "Fondo",
+        BackgroundStill = "Fijo",
+        BackgroundFlow = "Degradado que fluye",
+        BackgroundParticles = "Partículas",
+        BackgroundLights = "Luces",
+        FpsLabel = "Fotogramas por segundo",
+        Fps30 = "30 fps",
+        Fps60 = "60 fps (más fluido, tarda más en exportar)",
+        TextAnimation = "Animación del texto",
+        AnimationRise = "Subir",
+        AnimationTypewriter = "Máquina de escribir",
+        AnimationWords = "Palabra a palabra",
+        AnimationSlide = "Deslizar",
+        AnimationBounce = "Rebote",
+        FocusRemoveLast = "Quitar la última",
         SectionAi = "Textos con IA",
         Description = "¿Qué hace tu app?",
         DescriptionHint = "p. ej. Radio por internet con miles de emisoras, gratis y sin anuncios. Descárgala en GitHub.",
@@ -517,8 +583,8 @@ public sealed class UiText
         ViewReleases = "Ver versiones",
         StartCaptureMode = "Modo captura (Ctrl+Alt+P)",
         CaptureModeTitle = "Modo captura",
-        CaptureModeHint = "Pulsa Ctrl+Alt+P en tu app para capturar la ventana que tengas delante.",
-        CapturedFormat = "Capturas añadidas: {0}. Pulsa Ctrl+Alt+P para otra.",
+        CaptureModeHint = "En tu app, pulsa Ctrl+Alt+P para capturar la ventana que tengas delante, o Ctrl+Alt+R para grabar un clip de ella.",
+        CapturedFormat = "Añadidas: {0}. Ctrl+Alt+P para una captura, Ctrl+Alt+R para un clip.",
         StopCapture = "Detener",
         HotkeyBusy = "Otra app ya usa Ctrl+Alt+P. Ciérrala y prueba otra vez.",
         CaptureModeDoneFormat = "Modo captura terminado: {0} escenas añadidas.",
@@ -537,7 +603,7 @@ public sealed class UiText
         LanguageHelp = "Idioma de los menús y botones de Promoria. El idioma de cada vídeo se elige en su pestaña App.",
         AiHelp = "Quién escribe los textos de tus vídeos.",
         ShortcutsIntro = "Atajos de teclado para trabajar más rápido.",
-        ShortcutsHelp = "Ctrl + N\tNuevo proyecto\nCtrl + O\tAbrir proyecto\nCtrl + S\tGuardar proyecto\nCtrl + E\tExportar vídeo\nCtrl + Alt + P\tCapturar la ventana que tengas delante (modo captura, funciona en cualquier app)",
+        ShortcutsHelp = "Ctrl + N\tNuevo proyecto\nCtrl + O\tAbrir proyecto\nCtrl + S\tGuardar proyecto\nCtrl + E\tExportar vídeo\nCtrl + Z\tDeshacer\nCtrl + Y\tRehacer\nCtrl + Alt + P\tCapturar la ventana que tengas delante (modo captura, funciona en cualquier app)\nCtrl + Alt + R\tGrabar un clip de la ventana que tengas delante (modo captura)",
         AboutDescription = "Convierte capturas de tu app en vídeos promocionales para TikTok, Reels, Shorts y YouTube, con los textos escritos por IA.",
         OpenGitHub = "GitHub",
         SupportKofi = "Apoyar en Ko-fi",
@@ -565,7 +631,7 @@ public sealed class UiText
         ExportDoneManyFormat = "{0} vídeos guardados en {1}",
 
         SectionScenes = "Escenas",
-        AddImages = "Añadir capturas",
+        AddImages = "Añadir capturas o clips",
         AddTextScene = "Añadir escena de texto",
         ScenesEmpty = "Añade capturas de tu app o arrástralas aquí: cada una será una escena del vídeo.",
         CaptionHint = "Texto que aparece en pantalla",

@@ -30,23 +30,48 @@ public sealed partial class Scene : ObservableObject
     [JsonIgnore]
     public bool ShowNote => !IsGenerated && !IsOutro;
 
-    /// <summary>Part of the screenshot the camera zooms into, or null to show it whole.</summary>
+    /// <summary>
+    /// Parts of the screenshot the camera visits in order (up to <see cref="MaxFocusAreas"/>), or empty to show it whole.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFocus))]
-    private FocusArea? _focus;
+    private List<FocusArea> _focusAreas = [];
+
+    public const int MaxFocusAreas = 3;
+
+    /// <summary>The single focus area of projects saved before 0.5.0; read when opening them, never written.</summary>
+    [JsonPropertyName("Focus")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FocusArea? LegacyFocus
+    {
+        get => null;
+        set
+        {
+            if (value is not null && FocusAreas.Count == 0)
+                FocusAreas = [value];
+        }
+    }
 
     [ObservableProperty]
     [property: JsonIgnore]
     private bool _isSelected;
 
     [JsonIgnore]
-    public bool HasFocus => Focus is not null;
+    public bool HasFocus => FocusAreas.Count > 0;
 
     [JsonIgnore]
     public Bitmap? Thumbnail { get; private set; }
 
     [JsonIgnore]
     public bool HasImage => Thumbnail is not null;
+
+    /// <summary>The scene shows a video clip instead of a screenshot.</summary>
+    [JsonIgnore]
+    public bool IsVideo => Services.VideoClips.IsVideo(ImagePath);
+
+    /// <summary>A still image of the scene: the screenshot itself, or a frame from the start of the clip.</summary>
+    [JsonIgnore]
+    public string? StillPath => IsVideo ? Services.VideoClips.Poster(ImagePath!) : ImagePath;
 
     /// <summary>A scene with only text: no screenshot and not the closing scene.</summary>
     [JsonIgnore]
@@ -55,9 +80,10 @@ public sealed partial class Scene : ObservableObject
     partial void OnImagePathChanged(string? value)
     {
         var old = Thumbnail;
-        Thumbnail = ImageLoader.LoadPreview(value, 240);
+        Thumbnail = ImageLoader.LoadPreview(StillPath, 240);
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(HasImage));
+        OnPropertyChanged(nameof(IsVideo));
         OnPropertyChanged(nameof(IsTextOnly));
         old?.Dispose();
     }

@@ -43,39 +43,88 @@ public static class Transitions
     public static IReadOnlyList<string> All { get; } = [Fade, Slide, Zoom, Cut];
 }
 
+/// <summary>What moves behind the scenes.</summary>
+public static class Backgrounds
+{
+    public const string Still = "still";
+    public const string Flow = "flow";
+    public const string Particles = "particles";
+    public const string Lights = "lights";
+}
+
+/// <summary>How the text at the top of each scene appears.</summary>
+public static class TextAnimations
+{
+    public const string Rise = "rise";
+    public const string Typewriter = "typewriter";
+    public const string Words = "words";
+    public const string Slide = "slide";
+    public const string Bounce = "bounce";
+}
+
 /// <summary>What one scene shows, copied from the project so drawing never touches the live UI objects.</summary>
-public sealed record SceneContent(string? ImagePath, string Text, double Duration, FocusArea? Focus, bool IsOutro);
+public sealed record SceneContent(
+    string? ImagePath, string Text, double Duration, IReadOnlyList<FocusArea> Focus, bool IsOutro, bool IsIntro = false);
 
 /// <summary>Everything one video shows.</summary>
 public sealed record VideoContent(
-    VideoFormat Format, string Style, string Transition, bool DeviceFrame, bool Highlight, bool Cursor,
+    VideoFormat Format, string Style, string Transition, string TextAnimation, string Background,
+    bool DeviceFrame, bool Highlight, bool Cursor,
     string AppName, string AccentColor, string? LogoPath, string Link, IReadOnlyList<SceneContent> Scenes)
 {
+    /// <summary>Length of the opening scene with the logo.</summary>
+    public const double IntroSeconds = 2.2;
+
     public double TotalSeconds => Scenes.Sum(s => s.Duration);
 
-    public static VideoContent From(PromoProject project) => new(
-        VideoFormat.FromId(project.Format),
-        project.Style,
-        project.Transition,
-        project.DeviceFrame,
-        project.Highlight,
-        project.Cursor,
-        project.AppName.Trim(),
-        project.AccentColor,
-        project.LogoPath,
-        project.Link.Trim(),
-        project.Scenes.Select(s => new SceneContent(s.ImagePath, s.Text, (double)Math.Max(0.5m, s.Duration), s.Focus, s.IsOutro)).ToList());
+    /// <summary>True when the first scene is the opening with the logo, which is not one of the project's scenes.</summary>
+    public bool HasIntro => Scenes.Count > 0 && Scenes[0].IsIntro;
+
+    public static VideoContent From(PromoProject project)
+    {
+        var scenes = project.Scenes
+            .Select(s => new SceneContent(s.ImagePath, s.Text, (double)Math.Max(0.5m, s.Duration), s.FocusAreas.ToList(), s.IsOutro))
+            .ToList();
+
+        // The opening needs something to show: the logo, the name or both.
+        if (project.Intro && (!string.IsNullOrEmpty(project.LogoPath) || project.AppName.Trim().Length > 0))
+            scenes.Insert(0, new SceneContent(null, "", IntroSeconds, [], IsOutro: false, IsIntro: true));
+
+        return new VideoContent(
+            VideoFormat.FromId(project.Format),
+            project.Style,
+            project.Transition,
+            project.TextAnimation,
+            project.Background,
+            project.DeviceFrame,
+            project.Highlight,
+            project.Cursor,
+            project.AppName.Trim(),
+            project.AccentColor,
+            project.LogoPath,
+            project.Link.Trim(),
+            scenes);
+    }
 }
 
 /// <summary>Decoded images, kept so the same screenshot is not decoded again for every frame.</summary>
-public sealed class BitmapCache : IDisposable
+public sealed class BitmapCache(int clipWidth = 1920) : IDisposable
 {
     private readonly Dictionary<string, SKBitmap?> _bitmaps = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ClipReader?> _clips = new(StringComparer.OrdinalIgnoreCase);
 
-    public SKBitmap? Get(string? path)
+    /// <summary>The image at <paramref name="path"/>; for a video clip, its frame at <paramref name="seconds"/>.</summary>
+    public SKBitmap? Get(string? path, double seconds = 0)
     {
         if (string.IsNullOrWhiteSpace(path))
             return null;
+
+        if (VideoClips.IsVideo(path))
+        {
+            if (!_clips.TryGetValue(path, out var clip))
+                _clips[path] = clip = File.Exists(path) ? ClipReader.Open(path, clipWidth) : null;
+            return clip?.Frame(seconds);
+        }
 
         if (!_bitmaps.TryGetValue(path, out var bitmap))
         {
@@ -99,6 +148,9 @@ public sealed class BitmapCache : IDisposable
         foreach (var bitmap in _bitmaps.Values)
             bitmap?.Dispose();
         _bitmaps.Clear();
+        foreach (var clip in _clips.Values)
+            clip?.Dispose();
+        _clips.Clear();
     }
 }
 
@@ -125,6 +177,7 @@ public sealed class FrameDrawer(BitmapCache cache)
     private bool _deviceFrame;
     private bool _highlight;
     private bool _cursor;
+    private string _textAnimation = TextAnimations.Rise;
     private float _unit = 3;
 
     /// <summary>Draws one frame. <paramref name="sceneIndex"/> can be -1 to draw only the background.</summary>
@@ -136,6 +189,7 @@ public sealed class FrameDrawer(BitmapCache cache)
         _deviceFrame = video.DeviceFrame;
         _highlight = video.Highlight;
         _cursor = video.Cursor;
+        _textAnimation = video.TextAnimation;
         _unit = Math.Min(f.Width, f.Height) / 360f;
         (_typeface, _textColor) = _style switch
         {
@@ -150,6 +204,12 @@ public sealed class FrameDrawer(BitmapCache cache)
 
         DrawBackground(canvas, f);
 
+        // Moving backgrounds run on the video's clock, so they flow on across scene changes.
+        var clock = time;
+        for (var i = 0; i < sceneIndex && i < video.Scenes.Count; i++)
+            clock += video.Scenes[i].Duration;
+        DrawMovingBackground(canvas, f, video.Background, (float)clock);
+
         if (scene is null)
         {
             DrawHeader(canvas, f, video.AppName, logo);
@@ -159,7 +219,7 @@ public sealed class FrameDrawer(BitmapCache cache)
         var t = (float)time;
         var duration = (float)scene.Duration;
 
-        if (!scene.IsOutro)
+        if (!scene.IsOutro && !scene.IsIntro)
             DrawHeader(canvas, f, video.AppName, logo);
 
         // The scene's content moves with the transition; background and header stay put.
@@ -172,7 +232,9 @@ public sealed class FrameDrawer(BitmapCache cache)
             canvas.SaveLayer(layer);
         }
 
-        if (scene.IsOutro)
+        if (scene.IsIntro)
+            DrawIntro(canvas, f, video, logo, t);
+        else if (scene.IsOutro)
             DrawOutro(canvas, f, video, scene, logo, t);
         else
             DrawScene(canvas, f, scene, t, duration);
@@ -214,7 +276,8 @@ public sealed class FrameDrawer(BitmapCache cache)
 
     private void DrawScene(SKCanvas canvas, VideoFormat f, SceneContent scene, float t, float duration)
     {
-        var image = cache.Get(scene.ImagePath);
+        // A clip plays from the start of its scene.
+        var image = cache.Get(scene.ImagePath, t);
         var textBottom = f.TextTop;
 
         if (!string.IsNullOrWhiteSpace(scene.Text))
@@ -224,10 +287,7 @@ public sealed class FrameDrawer(BitmapCache cache)
             var lineHeight = size * 1.18f;
             var top = image is null ? SafeMiddle(f) - lines.Count * lineHeight / 2 : f.TextTop;
 
-            var p = EaseOut(Progress(t, 0.1f, 0.5f));
-            var y = top + (1 - p) * 40;
-            for (var i = 0; i < lines.Count; i++)
-                DrawCentered(canvas, f, lines[i], size, y + i * lineHeight + size * 0.9f, p);
+            DrawCaption(canvas, f, lines, size, top, lineHeight, t);
 
             textBottom = top + lines.Count * lineHeight;
         }
@@ -241,6 +301,79 @@ public sealed class FrameDrawer(BitmapCache cache)
             var hasText = !string.IsNullOrWhiteSpace(scene.Text);
             var visible = new SKRect(0, hasText ? textBottom + f.TextGap * 0.4f : f.HeaderY + f.LogoSize * 0.6f, f.Width, f.Height);
             DrawScreenshot(canvas, image, box, visible, scene.Focus, t, duration);
+        }
+    }
+
+    /// <summary>
+    /// Opening scene: the logo spins in with a ring bursting out of it and a gleam across it, then the app name rises
+    /// below. Without a logo, the name alone.
+    /// </summary>
+    private void DrawIntro(SKCanvas canvas, VideoFormat f, VideoContent video, SKBitmap? logo, float t)
+    {
+        const float nameSize = 104;
+        var logoSize = logo is null ? 0 : f.OutroLogoSize * 1.1f;
+        var hasName = video.AppName.Length > 0;
+        var height = logoSize + (hasName ? (logoSize > 0 ? 56 : 0) + nameSize : 0);
+        var top = SafeMiddle(f) - height / 2;
+
+        if (logo is not null)
+        {
+            var center = new SKPoint(f.Width / 2f, top + logoSize / 2);
+
+            // A ring in the accent colour bursts out as the logo lands.
+            var burst = Progress(t, 0.2f, 0.8f);
+            if (burst is > 0 and < 1)
+            {
+                using var ring = new SKPaint
+                {
+                    IsAntialias = true,
+                    Style = SKPaintStyle.Stroke,
+                    StrokeWidth = 14 * (1 - burst) + 2,
+                    Color = _accent.WithAlpha((byte)(220 * (1 - burst))),
+                };
+                canvas.DrawCircle(center, logoSize * (0.55f + 0.75f * EaseOut(burst)), ring);
+            }
+
+            var pop = EaseOutBack(Progress(t, 0, 0.65f));
+            var size = logoSize * (0.3f + 0.7f * pop);
+            var rect = SKRect.Create(center.X - size / 2, center.Y - size / 2, size, size);
+            var shape = new SKRoundRect(rect, size * 0.22f);
+            var opacity = Math.Clamp(Progress(t, 0, 0.3f), 0, 1);
+
+            canvas.Save();
+            canvas.RotateDegrees(-12 * (1 - EaseOut(Progress(t, 0, 0.65f))), center.X, center.Y);
+            if (_style == VideoStyles.Neon)
+                DrawGlow(canvas, shape, opacity);
+            else
+                DrawShadowOrGlow(canvas, shape, opacity);
+            DrawRounded(canvas, logo, new SKRect(0, 0, logo.Width, logo.Height), rect, size * 0.22f, (byte)(255 * opacity));
+
+            // A gleam of light sweeps across the logo once it has landed.
+            var shine = Progress(t, 0.75f, 0.55f);
+            if (shine is > 0 and < 1)
+            {
+                canvas.Save();
+                canvas.ClipRoundRect(shape, antialias: true);
+                var x = rect.Left - rect.Width * 0.6f + rect.Width * 2.2f * EaseInOut(shine);
+                using var gleam = new SKPaint
+                {
+                    Shader = SKShader.CreateLinearGradient(
+                        new SKPoint(x - rect.Width * 0.25f, rect.Top), new SKPoint(x + rect.Width * 0.25f, rect.Bottom),
+                        [SKColors.White.WithAlpha(0), SKColors.White.WithAlpha(150), SKColors.White.WithAlpha(0)],
+                        SKShaderTileMode.Clamp),
+                };
+                canvas.DrawRect(rect, gleam);
+                canvas.Restore();
+            }
+
+            canvas.Restore();
+            top += logoSize + 56;
+        }
+
+        if (hasName)
+        {
+            var p = EaseOut(Progress(t, logo is null ? 0.1f : 0.5f, 0.55f));
+            DrawCentered(canvas, f, video.AppName, nameSize, top + nameSize * 0.85f + (1 - p) * 36, p);
         }
     }
 
@@ -345,6 +478,98 @@ public sealed class FrameDrawer(BitmapCache cache)
         }
     }
 
+    // Fixed positions for the moving backgrounds, the same in every frame and every video.
+    private static readonly (float X, float Y, float Size, float Speed, float Phase)[] Specks = MakeSpecks(46, 11);
+    private static readonly (float X, float Y, float Size, float Speed, float Phase)[] Bokeh = MakeSpecks(12, 23);
+
+    private static (float, float, float, float, float)[] MakeSpecks(int count, int seed)
+    {
+        var random = new Random(seed);
+        return Enumerable.Range(0, count)
+            .Select(_ => ((float)random.NextDouble(), (float)random.NextDouble(), (float)random.NextDouble(),
+                0.5f + (float)random.NextDouble(), (float)(random.NextDouble() * Math.PI * 2)))
+            .ToArray();
+    }
+
+    /// <summary>Slow movement over the style's background: flowing colour, rising particles or soft lights.</summary>
+    private void DrawMovingBackground(SKCanvas canvas, VideoFormat f, string background, float clock)
+    {
+        var reach = Math.Max(f.Width, f.Height);
+        var light = _style == VideoStyles.Minimal;
+        var second = ShiftHue(_accent, 45);
+
+        switch (background)
+        {
+            case Backgrounds.Flow:
+            {
+                // Big soft blobs of colour that drift on slow loops.
+                (SKColor Color, float Ax, float Ay, float Fx, float Fy, float Phase)[] blobs =
+                [
+                    (_accent, 0.35f, 0.25f, 0.11f, 0.08f, 0),
+                    (second, 0.3f, 0.3f, 0.07f, 0.12f, 2.1f),
+                    (Mix(_accent, SKColors.White, 0.3f), 0.25f, 0.2f, 0.09f, 0.06f, 4.2f),
+                ];
+                foreach (var (color, ax, ay, fx, fy, phase) in blobs)
+                {
+                    var center = new SKPoint(
+                        f.Width * (0.5f + ax * MathF.Sin(clock * fx * MathF.Tau + phase)),
+                        f.Height * (0.5f + ay * MathF.Cos(clock * fy * MathF.Tau + phase * 1.3f)));
+                    using var paint = new SKPaint
+                    {
+                        Shader = SKShader.CreateRadialGradient(center, reach * 0.42f,
+                            [color.WithAlpha((byte)(light ? 45 : 85)), color.WithAlpha(0)], SKShaderTileMode.Clamp),
+                    };
+                    canvas.DrawRect(0, 0, f.Width, f.Height, paint);
+                }
+
+                break;
+            }
+
+            case Backgrounds.Particles:
+            {
+                // Small dots rising slowly and twinkling.
+                using var paint = new SKPaint { IsAntialias = true };
+                foreach (var (x, y, size, speed, phase) in Specks)
+                {
+                    var rise = (y - clock * 0.025f * speed) % 1;
+                    if (rise < 0)
+                        rise += 1;
+                    var px = f.Width * (x + 0.02f * MathF.Sin(clock * 0.6f * speed + phase));
+                    var twinkle = 0.55f + 0.45f * MathF.Sin(clock * 1.7f * speed + phase);
+                    var color = size > 0.6f ? _accent : light ? Mix(_accent, SKColors.Black, 0.3f) : SKColors.White;
+                    paint.Color = color.WithAlpha((byte)((light ? 90 : 130) * twinkle));
+                    canvas.DrawCircle(px, f.Height * rise, _unit * (0.8f + 2.2f * size), paint);
+                }
+
+                break;
+            }
+
+            case Backgrounds.Lights:
+            {
+                // Large out-of-focus lights that drift and breathe.
+                foreach (var (x, y, size, speed, phase) in Bokeh)
+                {
+                    var center = new SKPoint(
+                        f.Width * (x + 0.05f * MathF.Sin(clock * 0.15f * speed + phase)),
+                        f.Height * (y + 0.04f * MathF.Cos(clock * 0.12f * speed + phase)));
+                    var radius = reach * (0.05f + 0.09f * size);
+                    var glow = 0.6f + 0.4f * MathF.Sin(clock * 0.8f * speed + phase);
+                    var color = phase > MathF.PI ? _accent : second;
+                    using var paint = new SKPaint
+                    {
+                        IsAntialias = true,
+                        Shader = SKShader.CreateRadialGradient(center, radius,
+                            [color.WithAlpha((byte)((light ? 50 : 95) * glow)), color.WithAlpha((byte)((light ? 20 : 40) * glow)), color.WithAlpha(0)],
+                            [0, 0.7f, 1], SKShaderTileMode.Clamp),
+                    };
+                    canvas.DrawCircle(center, radius, paint);
+                }
+
+                break;
+            }
+        }
+    }
+
     private void DrawHeader(SKCanvas canvas, VideoFormat f, string appName, SKBitmap? logo)
     {
         if (logo is null && appName.Length == 0)
@@ -369,8 +594,106 @@ public sealed class FrameDrawer(BitmapCache cache)
     /// <summary>One line of text, centered, in the style's color. Neon adds a glow behind it.</summary>
     private void DrawCentered(SKCanvas canvas, VideoFormat f, string text, float size, float baseline, float opacity)
     {
+        using var paint = TextPaint(size, 255, _textColor);
+        DrawTextAt(canvas, text, size, (f.Width - paint.MeasureText(text)) / 2, baseline, opacity);
+    }
+
+    /// <summary>The scene's text, appearing with the animation chosen for the video.</summary>
+    private void DrawCaption(SKCanvas canvas, VideoFormat f, List<string> lines, float size, float top, float lineHeight, float t)
+    {
+        float Baseline(int line) => top + line * lineHeight + size * 0.9f;
+        using var measure = TextPaint(size, 255, _textColor);
+        float LineX(string line) => (f.Width - measure.MeasureText(line)) / 2;
+
+        switch (_textAnimation)
+        {
+            case TextAnimations.Typewriter:
+            {
+                // Letters appear one by one behind a blinking caret, at a pace that suits the length of the text.
+                var total = lines.Sum(l => l.Length);
+                var typing = Math.Clamp(total * 0.035f, 0.4f, 1.4f);
+                var progress = Progress(t, 0.1f, typing);
+                var shown = (int)Math.Round(total * progress);
+                for (var i = 0; i < lines.Count; i++)
+                {
+                    var count = Math.Clamp(shown, 0, lines[i].Length);
+                    shown -= lines[i].Length;
+                    var x = LineX(lines[i]);
+                    if (count > 0)
+                        DrawTextAt(canvas, lines[i][..count], size, x, Baseline(i), 1);
+
+                    var typingHere = count < lines[i].Length || i == lines.Count - 1;
+                    var blinkOn = progress < 1 || MathF.Sin(t * MathF.PI * 3) > 0;
+                    if (typingHere && (count > 0 || i == 0) && progress > 0 && blinkOn && t < 0.1f + typing + 1.2f)
+                    {
+                        using var caret = new SKPaint { IsAntialias = true, Color = _accent };
+                        var caretX = x + measure.MeasureText(lines[i][..count]) + size * 0.06f;
+                        canvas.DrawRect(SKRect.Create(caretX, Baseline(i) - size * 0.78f, size * 0.07f, size * 0.9f), caret);
+                    }
+
+                    if (typingHere)
+                        break;
+                }
+
+                break;
+            }
+
+            case TextAnimations.Words:
+            {
+                // Each word rises into place a moment after the one before.
+                var index = 0;
+                for (var i = 0; i < lines.Count; i++)
+                {
+                    var x = LineX(lines[i]);
+                    var start = 0;
+                    foreach (var word in lines[i].Split(' '))
+                    {
+                        var p = EaseOut(Progress(t, 0.1f + index * 0.06f, 0.35f));
+                        if (p > 0 && word.Length > 0)
+                            DrawTextAt(canvas, word, size, x + measure.MeasureText(lines[i][..start]), Baseline(i) + (1 - p) * 18, p);
+                        start += word.Length + 1;
+                        index++;
+                    }
+                }
+
+                break;
+            }
+
+            case TextAnimations.Slide:
+                for (var i = 0; i < lines.Count; i++)
+                {
+                    var p = EaseOut(Progress(t, 0.1f + i * 0.08f, 0.5f));
+                    DrawTextAt(canvas, lines[i], size, LineX(lines[i]) - (1 - p) * f.Width * 0.12f, Baseline(i), p);
+                }
+
+                break;
+
+            case TextAnimations.Bounce:
+                for (var i = 0; i < lines.Count; i++)
+                {
+                    var p = Progress(t, 0.1f + i * 0.08f, 0.55f);
+                    var grow = 0.5f + 0.5f * EaseOutBack(p);
+                    canvas.Save();
+                    canvas.Scale(grow, grow, f.Width / 2f, Baseline(i) - size * 0.35f);
+                    DrawTextAt(canvas, lines[i], size, LineX(lines[i]), Baseline(i), Math.Clamp(p * 2, 0, 1));
+                    canvas.Restore();
+                }
+
+                break;
+
+            default:
+            {
+                var p = EaseOut(Progress(t, 0.1f, 0.5f));
+                for (var i = 0; i < lines.Count; i++)
+                    DrawTextAt(canvas, lines[i], size, LineX(lines[i]), Baseline(i) + (1 - p) * 40, p);
+                break;
+            }
+        }
+    }
+
+    private void DrawTextAt(SKCanvas canvas, string text, float size, float x, float baseline, float opacity)
+    {
         using var paint = TextPaint(size, (byte)(255 * opacity), _textColor);
-        var x = (f.Width - paint.MeasureText(text)) / 2;
 
         if (_style == VideoStyles.Neon)
         {
@@ -382,51 +705,95 @@ public sealed class FrameDrawer(BitmapCache cache)
         canvas.DrawText(text, x, baseline, paint);
     }
 
-    /// <summary>
-    /// Shows the whole window first; then the camera moves in: the window keeps its shape and grows until the
-    /// focus area fills the space, centered. Without a focus area the window grows slowly a little.
-    /// </summary>
-    private void DrawScreenshot(SKCanvas canvas, SKBitmap image, SKRect box, SKRect visible, FocusArea? focus, float t, float duration)
+    /// <summary>When the camera starts moving to one focus area, and for how long.</summary>
+    private readonly record struct CameraMove(float Start, float Length)
     {
-        const float maxZoom = 3;
+        public float End => Start + Length;
+    }
 
-        // With the laptop frame the screen is smaller, so the whole laptop fits where the window would go.
-        var fitBox = _deviceFrame ? ScaleAround(box, 0.82f) : box;
-        var whole = Fit(new SKRect(0, 0, image.Width, image.Height), fitBox);
-
+    /// <summary>
+    /// The camera's timetable: it waits on the whole window, moves in to the first area, then shares the rest of the
+    /// scene between the other areas, staying a moment on each one.
+    /// </summary>
+    private List<CameraMove> PlanMoves(int count, float duration)
+    {
         // With the highlight or the cursor on, the camera waits a little so they can be seen first.
         var zoomStart = _cursor ? Math.Min(1.6f, duration * 0.4f)
             : _highlight ? Math.Min(1.4f, duration * 0.35f)
             : Math.Min(0.7f, duration * 0.25f);
         var zoomLength = Math.Min(1.1f, duration * 0.4f);
-        float scale;
-        SKPoint anchor, target;
+        var moves = new List<CameraMove> { new(zoomStart, zoomLength) };
+        if (count < 2)
+            return moves;
 
-        if (focus is not null)
+        var first = moves[0].End;
+        var step = Math.Max(0.3f, (duration - first - 0.35f) / (count - 1));
+        var length = Math.Min(0.95f, step * 0.55f);
+        for (var k = 1; k < count; k++)
+            moves.Add(new CameraMove(first + (k - 1) * step + (step - length) * 0.5f, length));
+        return moves;
+    }
+
+    private static SKRect AreaIn(SKRect window, FocusArea area) => SKRect.Create(
+        window.Left + (float)area.X * window.Width, window.Top + (float)area.Y * window.Height,
+        (float)area.Width * window.Width, (float)area.Height * window.Height);
+
+    /// <summary>Where the window goes so one focus area fills the space, centered.</summary>
+    private static SKRect ViewOf(SKRect whole, FocusArea area, SKRect box)
+    {
+        const float maxZoom = 3;
+        var rect = AreaIn(whole, area);
+        var fill = Math.Clamp(Math.Min(box.Width / rect.Width, box.Height / rect.Height), 1, maxZoom);
+        return SKRect.Create(
+            box.MidX - (rect.MidX - whole.Left) * fill,
+            box.MidY - (rect.MidY - whole.Top) * fill,
+            whole.Width * fill,
+            whole.Height * fill);
+    }
+
+    private static SKRect Lerp(SKRect a, SKRect b, float e) => new(
+        a.Left + (b.Left - a.Left) * e, a.Top + (b.Top - a.Top) * e,
+        a.Right + (b.Right - a.Right) * e, a.Bottom + (b.Bottom - a.Bottom) * e);
+
+    /// <summary>
+    /// Shows the whole window first; then the camera moves in: the window keeps its shape and grows until the first
+    /// focus area fills the space, centered, and then travels to the next areas in order. Without a focus area the
+    /// window grows slowly a little.
+    /// </summary>
+    private void DrawScreenshot(SKCanvas canvas, SKBitmap image, SKRect box, SKRect visible, IReadOnlyList<FocusArea> areas, float t, float duration)
+    {
+        // With the laptop frame the screen is smaller, so the whole laptop fits where the window would go.
+        var fitBox = _deviceFrame ? ScaleAround(box, 0.82f) : box;
+        var whole = Fit(new SKRect(0, 0, image.Width, image.Height), fitBox);
+        var moves = PlanMoves(areas.Count, duration);
+        SKRect view;
+
+        if (areas.Count > 0)
         {
-            var area = SKRect.Create(
-                whole.Left + (float)focus.X * whole.Width, whole.Top + (float)focus.Y * whole.Height,
-                (float)focus.Width * whole.Width, (float)focus.Height * whole.Height);
-            var fill = Math.Clamp(Math.Min(box.Width / area.Width, box.Height / area.Height), 1, maxZoom);
-            var e = EaseInOut(Progress(t, zoomStart, zoomLength));
+            view = whole;
+            for (var k = 0; k < areas.Count; k++)
+            {
+                var e = EaseInOut(Progress(t, moves[k].Start, moves[k].Length));
+                if (e <= 0)
+                    break;
 
-            scale = 1 + (fill - 1) * e;
-            anchor = new SKPoint(area.MidX, area.MidY);
-            target = new SKPoint(anchor.X + (box.MidX - anchor.X) * e, anchor.Y + (box.MidY - anchor.Y) * e);
+                var previous = k == 0 ? whole : ViewOf(whole, areas[k - 1], box);
+                view = Lerp(previous, ViewOf(whole, areas[k], box), e);
+
+                // Between two areas the camera pulls back a little, so the viewer sees where it is going.
+                if (k > 0)
+                    view = ScaleAround(view, 1 - 0.12f * MathF.Sin(e * MathF.PI), box.MidX, box.MidY);
+            }
         }
         else
         {
-            scale = 1 + 0.05f * Math.Clamp(t / duration, 0, 1);
-            anchor = target = new SKPoint(whole.MidX, whole.MidY);
+            view = ScaleAround(whole, 1 + 0.05f * Math.Clamp(t / duration, 0, 1), whole.MidX, whole.MidY);
         }
 
-        // The anchor point of the window moves to the target while everything around it scales.
+        // The window rises into place as the scene starts.
         var p = EaseOut(Progress(t, 0.25f, 0.6f));
-        var dest = SKRect.Create(
-            target.X - (anchor.X - whole.Left) * scale,
-            target.Y - (anchor.Y - whole.Top) * scale + (1 - p) * 60,
-            whole.Width * scale,
-            whole.Height * scale);
+        var dest = SKRect.Create(view.Left, view.Top + (1 - p) * 60, view.Width, view.Height);
+        var scale = dest.Width / whole.Width;
 
         canvas.Save();
         canvas.ClipRect(visible);
@@ -442,11 +809,11 @@ public sealed class FrameDrawer(BitmapCache cache)
             DrawRounded(canvas, image, new SKRect(0, 0, image.Width, image.Height), dest, radius, (byte)(255 * p));
         }
 
-        if (_highlight && focus is not null)
-            DrawHighlight(canvas, dest, focus, scale, t, zoomStart, zoomLength);
+        if (_highlight && areas.Count > 0)
+            DrawHighlight(canvas, dest, areas[0], scale, t, moves[0].Start, moves[0].Length);
 
-        if (_cursor && focus is not null)
-            DrawCursor(canvas, dest, focus, t, zoomStart, zoomLength);
+        if (_cursor && areas.Count > 0)
+            DrawCursor(canvas, dest, areas, moves, t);
 
         canvas.Restore();
     }
@@ -564,35 +931,47 @@ public sealed class FrameDrawer(BitmapCache cache)
     }
 
     /// <summary>
-    /// A mouse pointer that glides from a corner of the window to the focus area, clicks just before the camera
-    /// zooms in (with a ripple in the accent color) and stays there until it fades out.
+    /// A mouse pointer that glides from a corner of the window to the first focus area and clicks just before the
+    /// camera zooms in (with a ripple in the accent color); with more areas it follows the camera to each one and
+    /// clicks there too. It fades out at the end.
     /// </summary>
-    private void DrawCursor(SKCanvas canvas, SKRect dest, FocusArea focus, float t, float zoomStart, float zoomLength)
+    private void DrawCursor(SKCanvas canvas, SKRect dest, IReadOnlyList<FocusArea> areas, List<CameraMove> moves, float t)
     {
-        var click = zoomStart - 0.1f;
-        var appear = Math.Min(0.45f, click * 0.3f);
-        var show = Progress(t, appear, 0.2f) * (1 - Progress(t, zoomStart + zoomLength + 0.5f, 0.3f));
+        var firstClick = moves[0].Start - 0.1f;
+        var appear = Math.Min(0.45f, firstClick * 0.3f);
+        var show = Progress(t, appear, 0.2f) * (1 - Progress(t, moves[^1].End + 0.5f, 0.3f));
         if (show <= 0)
             return;
 
-        // Start in the corner farthest from the target, so the pointer travels across the window.
-        var goalX = (float)(focus.X + focus.Width / 2);
-        var goalY = (float)(focus.Y + focus.Height / 2);
-        var startX = goalX > 0.5f ? 0.18f : 0.8f;
-        var startY = goalY > 0.55f ? 0.2f : 0.74f;
+        static SKPoint Center(FocusArea a) => new((float)(a.X + a.Width / 2), (float)(a.Y + a.Height / 2));
+
+        // First trip: origin the corner farthest origin the target, so the pointer travels across the window.
+        var goal = Center(areas[0]);
+        var origin = new SKPoint(goal.X > 0.5f ? 0.18f : 0.8f, goal.Y > 0.55f ? 0.2f : 0.74f);
+        var m = EaseInOut(Progress(t, appear, Math.Max(0.1f, firstClick - 0.12f - appear)));
+        var clicks = new List<float> { firstClick };
+
+        // Later trips go with the camera, origin one area to the next.
+        for (var k = 1; k < areas.Count; k++)
+        {
+            clicks.Add(moves[k].End);
+            if (t < moves[k].Start)
+                continue;
+            origin = Center(areas[k - 1]);
+            goal = Center(areas[k]);
+            m = EaseInOut(Progress(t, moves[k].Start, moves[k].Length));
+        }
 
         // A slight curve feels like a hand moving the mouse.
-        var m = EaseInOut(Progress(t, appear, Math.Max(0.1f, click - 0.12f - appear)));
-        var bendX = (startY - goalY) * 0.18f;
-        var bendY = (goalX - startX) * 0.18f;
-        var controlX = (startX + goalX) / 2 + bendX;
-        var controlY = (startY + goalY) / 2 + bendY;
+        var controlX = (origin.X + goal.X) / 2 + (origin.Y - goal.Y) * 0.18f;
+        var controlY = (origin.Y + goal.Y) / 2 + (goal.X - origin.X) * 0.18f;
         var u = 1 - m;
-        var x = u * u * startX + 2 * u * m * controlX + m * m * goalX;
-        var y = u * u * startY + 2 * u * m * controlY + m * m * goalY;
+        var x = u * u * origin.X + 2 * u * m * controlX + m * m * goal.X;
+        var y = u * u * origin.Y + 2 * u * m * controlY + m * m * goal.Y;
         var tip = new SKPoint(dest.Left + x * dest.Width, dest.Top + y * dest.Height);
 
         // Click: a ring grows out of the tip and the pointer dips for a moment.
+        var click = clicks.Where(c => c <= t).DefaultIfEmpty(float.MinValue).Max();
         var ripple = Progress(t, click, 0.5f);
         if (ripple is > 0 and < 1)
         {
@@ -731,6 +1110,11 @@ public sealed class FrameDrawer(BitmapCache cache)
 
     private static SKRect ScaleAround(SKRect rect, float factor) =>
         SKRect.Create(rect.MidX - rect.Width * factor / 2, rect.MidY - rect.Height * factor / 2, rect.Width * factor, rect.Height * factor);
+
+    /// <summary>Scales a rectangle around any point, as a camera zooming towards that point would.</summary>
+    private static SKRect ScaleAround(SKRect rect, float factor, float x, float y) => new(
+        x + (rect.Left - x) * factor, y + (rect.Top - y) * factor,
+        x + (rect.Right - x) * factor, y + (rect.Bottom - y) * factor);
 
     /// <summary>Largest rectangle with the shape of <paramref name="source"/> that fits in <paramref name="box"/>, centered.</summary>
     private static SKRect Fit(SKRect source, SKRect box)

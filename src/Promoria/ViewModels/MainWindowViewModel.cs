@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
+using System.Text.Json;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -49,8 +50,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         _storage = storage;
         _playTimer.Tick += (_, _) => OnPlayTick();
+        _snapshotTimer.Tick += (_, _) => TakeSnapshot();
         Text = UiText.FromCode(_settings.Language);
         AttachProject(Project);
+        ResetHistory();
         _ = CheckForUpdates(silent: true);
     }
 
@@ -126,6 +129,65 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (value is null || value.Id == Project.Transition)
                 return;
             Project.Transition = value.Id;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<Option> TextAnimationOptions =>
+    [
+        new(TextAnimations.Rise, Text.AnimationRise),
+        new(TextAnimations.Typewriter, Text.AnimationTypewriter),
+        new(TextAnimations.Words, Text.AnimationWords),
+        new(TextAnimations.Slide, Text.AnimationSlide),
+        new(TextAnimations.Bounce, Text.AnimationBounce),
+    ];
+
+    public Option SelectedTextAnimation
+    {
+        get => TextAnimationOptions.FirstOrDefault(o => o.Id == Project.TextAnimation) ?? TextAnimationOptions[0];
+        set
+        {
+            if (value is null || value.Id == Project.TextAnimation)
+                return;
+            Project.TextAnimation = value.Id;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<Option> BackgroundOptions =>
+    [
+        new(Backgrounds.Still, Text.BackgroundStill),
+        new(Backgrounds.Flow, Text.BackgroundFlow),
+        new(Backgrounds.Particles, Text.BackgroundParticles),
+        new(Backgrounds.Lights, Text.BackgroundLights),
+    ];
+
+    public Option SelectedBackground
+    {
+        get => BackgroundOptions.FirstOrDefault(o => o.Id == Project.Background) ?? BackgroundOptions[0];
+        set
+        {
+            if (value is null || value.Id == Project.Background)
+                return;
+            Project.Background = value.Id;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<Option> FpsOptions =>
+    [
+        new("30", Text.Fps30),
+        new("60", Text.Fps60),
+    ];
+
+    public Option SelectedFps
+    {
+        get => FpsOptions.FirstOrDefault(o => o.Id == Project.Fps.ToString()) ?? FpsOptions[0];
+        set
+        {
+            if (value is null || value.Id == Project.Fps.ToString())
+                return;
+            Project.Fps = int.Parse(value.Id);
             OnPropertyChanged();
         }
     }
@@ -401,6 +463,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ShortcutList));
         foreach (var name in new[] { nameof(Formats), nameof(SelectedFormat), nameof(ExtraFormatToggles), nameof(Styles), nameof(SelectedStyle),
                      nameof(TransitionOptions), nameof(SelectedTransition), nameof(UpdateButtonText),
+                     nameof(TextAnimationOptions), nameof(SelectedTextAnimation),
+                     nameof(BackgroundOptions), nameof(SelectedBackground), nameof(FpsOptions), nameof(SelectedFps),
                      nameof(MusicSourceOptions), nameof(SelectedMusicSource), nameof(MusicStyleOptions), nameof(SelectedMusicStyle),
                      nameof(SelectedVoice) })
             OnPropertyChanged(name);
@@ -414,6 +478,118 @@ public sealed partial class MainWindowViewModel : ObservableObject
         AttachProject(newValue);
         SelectedScene = newValue.Scenes.FirstOrDefault();
         RefreshProjectChoices();
+
+        // A new or opened project starts its own history; going back in history keeps it.
+        if (!_restoringHistory)
+            ResetHistory();
+    }
+
+    // ── Undo and redo ──────────────────────────────────────────────────────
+
+    private const int HistoryLimit = 100;
+
+    // The project as it was after each change, oldest first. Changes made in quick succession (typing, dragging a
+    // slider) are grouped into one step by waiting a moment before taking the snapshot.
+    private readonly List<string> _history = [];
+    private readonly DispatcherTimer _snapshotTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
+    private int _historyIndex = -1;
+    private bool _restoringHistory;
+
+    public bool CanUndo => _historyIndex > 0 || _snapshotTimer.IsEnabled;
+
+    public bool CanRedo => _historyIndex < _history.Count - 1 && !_snapshotTimer.IsEnabled;
+
+    private string Snapshot() => JsonSerializer.Serialize(Project);
+
+    private void ResetHistory()
+    {
+        _snapshotTimer.Stop();
+        _history.Clear();
+        _history.Add(Snapshot());
+        _historyIndex = 0;
+        OnHistoryChanged();
+    }
+
+    /// <summary>Called on every change by the user: the snapshot is taken once the changes stop for a moment.</summary>
+    private void ScheduleSnapshot()
+    {
+        if (_restoringHistory)
+            return;
+
+        _snapshotTimer.Stop();
+        _snapshotTimer.Start();
+        OnHistoryChanged();
+    }
+
+    private void TakeSnapshot()
+    {
+        _snapshotTimer.Stop();
+        var snapshot = Snapshot();
+        if (_historyIndex >= 0 && _history[_historyIndex] == snapshot)
+        {
+            OnHistoryChanged();
+            return;
+        }
+
+        // A new change after going back drops the steps that were undone.
+        _history.RemoveRange(_historyIndex + 1, _history.Count - _historyIndex - 1);
+        _history.Add(snapshot);
+        if (_history.Count > HistoryLimit)
+            _history.RemoveAt(0);
+        _historyIndex = _history.Count - 1;
+        OnHistoryChanged();
+    }
+
+    [RelayCommand]
+    private void Undo()
+    {
+        if (_snapshotTimer.IsEnabled)
+            TakeSnapshot();
+        if (_historyIndex <= 0)
+            return;
+
+        _historyIndex--;
+        RestoreSnapshot();
+    }
+
+    [RelayCommand]
+    private void Redo()
+    {
+        if (_snapshotTimer.IsEnabled)
+            TakeSnapshot();
+        if (_historyIndex >= _history.Count - 1)
+            return;
+
+        _historyIndex++;
+        RestoreSnapshot();
+    }
+
+    private void RestoreSnapshot()
+    {
+        if (JsonSerializer.Deserialize<PromoProject>(_history[_historyIndex]) is not { } restored)
+            return;
+
+        var selected = SelectedScene is null ? -1 : Project.Scenes.IndexOf(SelectedScene);
+        _restoringHistory = true;
+        try
+        {
+            Project = restored;
+        }
+        finally
+        {
+            _restoringHistory = false;
+        }
+
+        if (selected >= 0 && Project.Scenes.Count > 0)
+            SelectedScene = Project.Scenes[Math.Min(selected, Project.Scenes.Count - 1)];
+        IsDirty = true;
+        OnHistoryChanged();
+    }
+
+    private void OnHistoryChanged()
+    {
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
     }
 
     /// <summary>The lists that show a project setting must show the project's value again.</summary>
@@ -424,6 +600,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ExtraFormatToggles));
         OnPropertyChanged(nameof(SelectedStyle));
         OnPropertyChanged(nameof(SelectedTransition));
+        OnPropertyChanged(nameof(SelectedTextAnimation));
+        OnPropertyChanged(nameof(SelectedBackground));
+        OnPropertyChanged(nameof(SelectedFps));
         OnPropertyChanged(nameof(SelectedMusicSource));
         OnPropertyChanged(nameof(SelectedMusicStyle));
         OnVoiceChanged();
@@ -761,7 +940,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Scene? first = null;
         foreach (var path in await PickImages(allowMultiple: true))
         {
-            var scene = new Scene { ImagePath = path };
+            var scene = NewScene(path);
             Project.Scenes.Add(scene);
             first ??= scene;
         }
@@ -775,9 +954,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Adds a scene for an image that already exists, such as a window capture.</summary>
     public void AddImage(string path)
     {
-        var scene = new Scene { ImagePath = path };
+        var scene = NewScene(path);
         Project.Scenes.Add(scene);
         SelectedScene = scene;
+    }
+
+    /// <summary>A scene for a screenshot or a clip; a clip's scene lasts as long as the clip.</summary>
+    private static Scene NewScene(string path)
+    {
+        var scene = new Scene { ImagePath = path };
+        if (scene.IsVideo)
+            scene.Duration = VideoClips.SceneSeconds(path);
+        return scene;
     }
 
     [RelayCommand]
@@ -807,9 +995,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (await PickImages(allowMultiple: false) is not [var path])
             return;
 
-        // The old focus area belonged to the old screenshot.
-        scene.Focus = null;
+        // The old focus areas belonged to the old screenshot.
+        scene.FocusAreas = [];
         scene.ImagePath = path;
+        if (scene.IsVideo)
+            scene.Duration = VideoClips.SceneSeconds(path);
         SelectedScene = scene;
     }
 
@@ -977,6 +1167,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         var video = VideoContent.From(Project);
         var index = SelectedScene is null ? -1 : Project.Scenes.IndexOf(SelectedScene);
+
+        // The opening with the logo is not one of the project's scenes, so the others come one later.
+        if (index >= 0 && video.HasIntro)
+            index++;
         var time = index >= 0 ? Math.Max(0, video.Scenes[index].Duration - 0.35) : 0;
         PreviewImage = _preview.Render(video, index, time);
     }
@@ -1032,7 +1226,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var notes = scenes.Select(s => !string.IsNullOrWhiteSpace(s.Note) ? s.Note.Trim() : s.Text.Trim()).ToList();
         var language = VideoLanguage.Code == "es" ? "Spanish" : "English";
         var request = new ScriptRequest(Project.AppName.Trim(), Project.Description.Trim(), language, notes,
-            scenes.Select(s => s.ImagePath).ToList());
+            scenes.Select(s => s.StillPath).ToList());
         var provider = SelectedProvider;
         var model = ApiModel.Length > 0 ? ApiModel : provider.DefaultModel;
         var apiKey = ApiKey;
@@ -1135,6 +1329,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var video = VideoContent.From(Project);
         var music = Project.IsMusicFile ? Project.MusicPath : null;
         var composeMusic = Project.IsMusicGenerated;
+        var fps = Project.Fps;
         var musicVolume = Project.MusicVolume / 100;
         var voiceVolume = Project.VoiceVolume / 100;
         var musicStyle = Project.MusicStyle;
@@ -1197,7 +1392,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             for (current = 0; current < formats.Count; current++)
             {
                 await VideoExporter.ExportAsync(video with { Format = formats[current] }, music, voicePath, outputs[current], progress,
-                    _busyCancel.Token, loopMusic: !composeMusic, musicVolume, voiceVolume);
+                    _busyCancel.Token, loopMusic: !composeMusic, musicVolume, voiceVolume, fps);
             }
 
             LastVideoPath = output;
@@ -1347,11 +1542,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var files = await _storage.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = allowMultiple,
-            FileTypeFilter = [new FilePickerFileType(Text.ImageFileType) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"] }],
+            FileTypeFilter =
+            [
+                new FilePickerFileType(Text.ImageOrClipFileType) { Patterns = [.. ImagePatterns, .. ClipPatterns] },
+                new FilePickerFileType(Text.ImageFileType) { Patterns = ImagePatterns },
+                new FilePickerFileType(Text.ClipFileType) { Patterns = ClipPatterns },
+            ],
         });
 
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
     }
+
+    private static readonly string[] ImagePatterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"];
+    private static readonly string[] ClipPatterns = VideoClips.Extensions.Select(e => "*" + e).ToArray();
 
     private FilePickerFileType ProjectFileType() =>
         new(Text.ProjectFileType) { Patterns = [$"*.{PromoProject.FileExtension}"] };
@@ -1377,6 +1580,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void OnProjectPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         IsDirty = true;
+        ScheduleSnapshot();
         if (e.PropertyName == nameof(PromoProject.VoiceEnabled))
             OnVoiceStateChanged();
         RefreshPreview();
@@ -1393,7 +1597,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // Attaching a project replays this with no event: that is not a change by the user.
         if (e is not null)
+        {
             IsDirty = true;
+            ScheduleSnapshot();
+        }
 
         OnPropertyChanged(nameof(HasScenes));
         OnPropertyChanged(nameof(Summary));
@@ -1406,6 +1613,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
 
         IsDirty = true;
+        ScheduleSnapshot();
 
         if (e.PropertyName == nameof(Scene.Duration))
             OnPropertyChanged(nameof(Summary));

@@ -9,6 +9,29 @@ All notable changes to Promoria are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-30
+
+Video clips, a camera that tours your screens and more movement everywhere.
+
+### Added
+
+- **Video clips as scenes**: record the window in front with Ctrl+Alt+R in capture mode (up to 60 seconds, with
+  the mouse pointer and without sound), or add your own MP4, MOV, MKV, WebM, AVI or M4V files. They work like
+  screenshots: focus areas, laptop frame, cursor and AI texts.
+- **Up to three focus areas per scene**: the camera zooms into the first one and then travels to the next ones,
+  pulling back a little between them. The animated cursor follows and clicks on each one.
+- **Text animations**: Rise, Typewriter, Word by word, Slide in and Bounce.
+- **Opening with logo**: the video can start with the logo spinning in, a ring and a gleam, and the app name.
+- **Animated backgrounds**: Still, Flowing colour, Particles or Lights, in the video's colours.
+- **60 fps export**, for smoother videos.
+- **Undo and redo** with Ctrl+Z and Ctrl+Y, and buttons in the top bar.
+
+### Changed
+
+- The capture mode card no longer appears in screenshots or clips.
+- Brand templates also keep the text animation, opening, background and frame rate.
+- Scenes with more than one focus area get longer if they need time for the camera.
+
 ## [0.4.0] - 2026-11-30
 
 Music made for every video, an animated cursor and brand templates.
@@ -116,6 +139,8 @@ Promoria's first release: turn a few screenshots of your app into a vertical pro
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.5.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.5.0
+[0.4.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.1.0

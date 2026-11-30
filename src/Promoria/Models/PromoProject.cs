@@ -72,6 +72,10 @@ public sealed partial class PromoProject : ObservableObject
     [ObservableProperty]
     private string _transition = Services.Transitions.Fade;
 
+    /// <summary>How the text of each scene appears (see <see cref="Services.TextAnimations"/>).</summary>
+    [ObservableProperty]
+    private string _textAnimation = Services.TextAnimations.Rise;
+
     /// <summary>Show the screenshots inside a laptop.</summary>
     [ObservableProperty]
     private bool _deviceFrame;
@@ -79,6 +83,18 @@ public sealed partial class PromoProject : ObservableObject
     /// <summary>Mark the focus area with a glowing frame before the camera zooms in.</summary>
     [ObservableProperty]
     private bool _highlight;
+
+    /// <summary>The video opens with the logo and the app name.</summary>
+    [ObservableProperty]
+    private bool _intro;
+
+    /// <summary>What moves behind the scenes (see <see cref="Services.Backgrounds"/>).</summary>
+    [ObservableProperty]
+    private string _background = Services.Backgrounds.Still;
+
+    /// <summary>Frames per second of the exported video: 30 or 60.</summary>
+    [ObservableProperty]
+    private int _fps = 30;
 
     /// <summary>A mouse pointer moves to the focus area and clicks before the camera zooms in.</summary>
     [ObservableProperty]

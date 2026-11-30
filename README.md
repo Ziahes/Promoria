@@ -17,21 +17,24 @@ animates every scene and exports the MP4. No video editor, no timeline.
 
 ## ✨ Features
 
-- 🎬 **Video, done for you**: up to 1920 px at 30 fps, with your app's colors, logo and name, animated texts and smooth fades.
+- 🎬 **Video, done for you**: up to 1920 px at 30 or 60 fps, with your app's colors, logo and name, animated texts and smooth fades.
 - ✨ **Texts written by AI**: an opening hook, one caption per screen and a closing call to action, in English or Spanish.
 - 🧠 **Local AI included**: a model that runs on your PC, offline and free, downloaded once (2.5 GB). No account needed.
 - ☁️ **Or use the cloud**: OpenAI, Google Gemini or Claude with your own API key. They look at your screenshots and write from what they see.
 - 📐 **Three formats**: vertical 9:16 for TikTok, Reels and Shorts, square 1:1 for Instagram and horizontal 16:9 for YouTube.
 - 🎨 **Four styles**: Modern, Minimal light, Neon and Gradient, each with its own colors and typeface.
 - 🎞️ **Transitions** between scenes: fade, slide, zoom or cut.
+- 🔤 **Text animations**: rise, typewriter, word by word, slide in or bounce.
+- 🌌 **Animated backgrounds**: flowing colour, particles or lights, and an **opening with your logo**.
 - 🏁 **Closing scene** with your logo, the app name, a call to action and your download link.
 - 🗣️ **Natural voice**: the texts read aloud by natural voices that run on your PC (Kokoro), or by Gemini voices with your key. Hear them in the preview.
-- 🔍 **Focus area**: mark the part of a screenshot that matters and the camera zooms into it, with the whole window growing, so wide screens still read well on a phone.
+- 🔍 **Focus areas**: mark up to three parts of a screenshot and the camera zooms into each in turn, with the whole window growing, so wide screens still read well on a phone.
 - ✨ **Highlight**: a glowing frame marks the focus area before the camera moves in.
 - 💻 **Laptop frame**: show your screenshots on the screen of a laptop.
 - 👆 **Animated cursor**: a mouse pointer moves to the focus area and clicks before the camera zooms in.
 - 🏷️ **Brand templates**: save your app's name, logo, colour, style, effects, music and voice, and start the next video with them in one click.
 - 📸 **Capture mode**: work in your app and press Ctrl+Alt+P on every screen you want; each capture becomes a scene.
+- 🎥 **Video clips**: record your app with Ctrl+Alt+R in capture mode, or add your own video files, and use them as scenes.
 - 📦 **All formats at once**: export the vertical, square and horizontal videos in one go.
 - 📱 **Made for TikTok**: the vertical video keeps clear of the buttons and texts the apps draw on top.
 - 👀 **Editor with a big preview**: scenes on the left, the video in the middle and every setting on the right.
@@ -42,7 +45,8 @@ animates every scene and exports the MP4. No video editor, no timeline.
 - 💾 **Projects**: save everything in a `.promoria` file, next to your images, and export a new video when your app changes. Promoria warns you before losing unsaved changes.
 - ⬆️ **Updates from the app**: check for a new version and install it without leaving Promoria.
 - 🔐 **Your keys stay safe**: API keys are stored encrypted for your Windows user.
-- ⌨️ **Keyboard shortcuts**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E and Ctrl+Alt+P.
+- ↩️ **Undo and redo** any change.
+- ⌨️ **Keyboard shortcuts**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E, Ctrl+Z, Ctrl+Y, Ctrl+Alt+P and Ctrl+Alt+R.
 - 🌍 **English and Spanish** interface, switchable from Settings.
 - 🌙 **Clean dark interface**, built with Avalonia.
 
@@ -59,7 +63,7 @@ Requires Windows 10 or 11 (64-bit). The local AI works on any modern CPU; 8 GB o
 ## 🚀 How it works
 
 1. **Your app**: name, logo and a short description of what it does.
-2. **Scenes**: add screenshots or capture a window. Optionally, mark a focus area and write a note about what each screen shows.
+2. **Scenes**: add screenshots or clips, or capture a window. Optionally, mark focus areas and write a note about what each screen shows.
 3. **Texts with AI**: press *Write texts with AI*. Edit anything you like.
 4. **Export video**: choose where to save the MP4 and post it.
 
@@ -102,7 +106,7 @@ Promoria/
 │     ├─ Models/          Project and scenes
 │     ├─ Services/        Frame drawing, music, video export, local and cloud AI, window capture and settings
 │     ├─ ViewModels/
-│     ├─ Views/           Main window, focus area, window capture and settings
+│     ├─ Views/           Main window, focus areas, window capture and settings
 │     └─ Assets/
 └─ installer/             Windows installer script (Inno Setup)
 ```

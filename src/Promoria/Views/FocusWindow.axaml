@@ -9,6 +9,7 @@
     <TextBlock x:Name="HelpText" DockPanel.Dock="Top" Margin="0,0,0,12" TextWrapping="Wrap" Foreground="#C9C2DA" />
 
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button x:Name="UndoButton" Click="OnRemoveLast" />
       <Button x:Name="ClearButton" Click="OnClear" />
       <Button x:Name="CancelButton" Click="OnCancel" />
       <Button x:Name="OkButton" Classes="accent" Click="OnOk" />
@@ -17,10 +18,7 @@
     <Panel x:Name="Surface" Background="Transparent" Cursor="Cross" ClipToBounds="True"
            PointerPressed="OnPointerPressed" PointerMoved="OnPointerMoved" PointerReleased="OnPointerReleased">
       <Image x:Name="Picture" Stretch="Uniform" />
-      <Canvas IsHitTestVisible="False">
-        <Border x:Name="Selection" IsVisible="False" BorderBrush="#A78BFA" BorderThickness="2"
-                Background="#338B5CF6" CornerRadius="4" />
-      </Canvas>
+      <Canvas x:Name="Areas" IsHitTestVisible="False" />
     </Panel>
   </DockPanel>
 </Window>

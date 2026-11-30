@@ -170,7 +170,25 @@ public static class WindowCapture
         }
     }
 
-    private static string SafeName(string name)
+    /// <summary>
+    /// Where the window is on the screen, in pixels, without the invisible resize border; null if it has no size.
+    /// A minimized window is brought back first.
+    /// </summary>
+    public static (int X, int Y, int Width, int Height)? Bounds(IntPtr handle)
+    {
+        if (IsIconic(handle))
+            ShowWindow(handle, SwRestore);
+
+        if (DwmGetWindowAttribute(handle, DwmwaExtendedFrameBounds, out Rect frame, Marshal.SizeOf<Rect>()) != 0
+            && !GetWindowRect(handle, out frame))
+            return null;
+
+        var width = frame.Right - frame.Left;
+        var height = frame.Bottom - frame.Top;
+        return width > 1 && height > 1 ? (frame.Left, frame.Top, width, height) : null;
+    }
+
+    internal static string SafeName(string name)
     {
         var safe = string.Concat(name.Where(c => !Path.GetInvalidFileNameChars().Contains(c)));
         return safe.Length == 0 ? "capture" : safe;

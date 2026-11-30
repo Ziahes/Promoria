@@ -20,9 +20,13 @@ public sealed class BrandTemplate
     public List<string> ExtraFormats { get; set; } = [];
     public string Style { get; set; } = VideoStyles.Modern;
     public string Transition { get; set; } = Transitions.Fade;
+    public string TextAnimation { get; set; } = TextAnimations.Rise;
     public bool DeviceFrame { get; set; }
     public bool Highlight { get; set; }
     public bool Cursor { get; set; }
+    public bool Intro { get; set; }
+    public string Background { get; set; } = Backgrounds.Still;
+    public int Fps { get; set; } = 30;
     public string MusicSource { get; set; } = MusicSources.Generated;
     public string MusicStyle { get; set; } = MusicStyles.Energy;
     public int MusicSeed { get; set; }
@@ -47,9 +51,13 @@ public sealed class BrandTemplate
         ExtraFormats = [.. project.ExtraFormats],
         Style = project.Style,
         Transition = project.Transition,
+        TextAnimation = project.TextAnimation,
         DeviceFrame = project.DeviceFrame,
         Highlight = project.Highlight,
         Cursor = project.Cursor,
+        Intro = project.Intro,
+        Background = project.Background,
+        Fps = project.Fps,
         MusicSource = project.MusicSource,
         MusicStyle = project.MusicStyle,
         MusicSeed = project.MusicSeed,
@@ -72,9 +80,13 @@ public sealed class BrandTemplate
         project.ExtraFormats = [.. ExtraFormats];
         project.Style = Style;
         project.Transition = Transition;
+        project.TextAnimation = TextAnimation;
         project.DeviceFrame = DeviceFrame;
         project.Highlight = Highlight;
         project.Cursor = Cursor;
+        project.Intro = Intro;
+        project.Background = Background;
+        project.Fps = Fps;
         project.MusicSource = MusicSource;
         project.MusicStyle = MusicStyle;
         project.MusicSeed = MusicSeed;

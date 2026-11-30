@@ -14,7 +14,8 @@ public sealed class PreviewRenderer : IDisposable
     // Big enough to look sharp in the large preview, small enough to play smoothly.
     private const float Scale = 0.6f;
 
-    private readonly BitmapCache _cache = new();
+    // Clips are decoded smaller for the preview, so they play smoothly.
+    private readonly BitmapCache _cache = new(clipWidth: 1280);
     private readonly FrameDrawer _drawer;
     private WriteableBitmap[] _buffers = [];
     private VideoFormat? _format;
