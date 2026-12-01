@@ -55,6 +55,17 @@ public sealed class UiText
     public required string FocusHelp { get; init; }
     public required string FocusOk { get; init; }
     public required string FocusClear { get; init; }
+    public required string ExportSection { get; init; }
+    public required string UseGraphicsCard { get; init; }
+    public required string GpuChecking { get; init; }
+    public required string GpuDetectedFormat { get; init; }
+    public required string GpuNone { get; init; }
+    public required string GpuFallback { get; init; }
+    public required string TargetLength { get; init; }
+    public required string FitLength { get; init; }
+    public required string FitLengthHelp { get; init; }
+    public required string FitDoneFormat { get; init; }
+    public required string FitTooShortFormat { get; init; }
     public required string FillFromGitHub { get; init; }
     public required string GitHubHelp { get; init; }
     public required string GitHubReading { get; init; }
@@ -298,6 +309,17 @@ public sealed class UiText
         FocusHelp = "Drag over the parts of the screenshot that matter, up to three. The video shows the whole screenshot first, zooms into area 1 and then travels to the next ones in order.",
         FocusOk = "Save",
         FocusClear = "No focus",
+        ExportSection = "Export",
+        UseGraphicsCard = "Use the graphics card to export (faster)",
+        GpuChecking = "Checking the graphics card…",
+        GpuDetectedFormat = "Found: {0}. If it fails with a video, the processor takes over by itself.",
+        GpuNone = "No graphics card that can export was found: the processor is used.",
+        GpuFallback = "The graphics card could not export this video: exporting with the processor…",
+        TargetLength = "Total length",
+        FitLength = "Fit",
+        FitLengthHelp = "Shares this length between the scenes, giving each the time to read its text and to zoom. With voice, scenes still get longer if the voice needs it.",
+        FitDoneFormat = "Scenes fitted to {0} s.",
+        FitTooShortFormat = "It does not fit in {0} s: reading the texts needs at least {1} s. Each scene was set to its minimum.",
         FillFromGitHub = "Fill in from GitHub",
         GitHubHelp = "Paste your repository's address in Link and Promoria fills in the name, description and logo.",
         GitHubReading = "Reading the repository…",
@@ -540,6 +562,17 @@ public sealed class UiText
         FocusHelp = "Arrastra sobre las partes importantes de la captura, hasta tres. El vídeo muestra primero la captura entera, hace zoom a la zona 1 y luego viaja a las siguientes en orden.",
         FocusOk = "Guardar",
         FocusClear = "Sin enfoque",
+        ExportSection = "Exportación",
+        UseGraphicsCard = "Usar la tarjeta gráfica para exportar (más rápido)",
+        GpuChecking = "Comprobando la tarjeta gráfica…",
+        GpuDetectedFormat = "Detectada: {0}. Si falla con algún vídeo, el procesador se encarga solo.",
+        GpuNone = "No se ha encontrado una tarjeta gráfica que pueda exportar: se usará el procesador.",
+        GpuFallback = "La tarjeta gráfica no pudo exportar este vídeo: exportando con el procesador…",
+        TargetLength = "Duración total",
+        FitLength = "Ajustar",
+        FitLengthHelp = "Reparte esta duración entre las escenas, dando a cada una el tiempo de leer su texto y de hacer zoom. Con voz, las escenas se alargan igualmente si la voz lo necesita.",
+        FitDoneFormat = "Escenas ajustadas a {0} s.",
+        FitTooShortFormat = "No cabe en {0} s: para leer los textos hacen falta al menos {1} s. Cada escena se ha puesto en su mínimo.",
         FillFromGitHub = "Rellenar desde GitHub",
         GitHubHelp = "Pega la dirección de tu repositorio en Enlace y Promoria rellena el nombre, la descripción y el logo.",
         GitHubReading = "Leyendo el repositorio…",

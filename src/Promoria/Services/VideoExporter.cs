@@ -23,13 +23,14 @@ public static class VideoExporter
         CancellationToken cancellationToken,
         double musicVolume = 1,
         double voiceVolume = 1,
-        int fps = DefaultFps)
+        int fps = DefaultFps,
+        VideoEncoder? encoder = null)
     {
         var scenes = video.Scenes;
         var frameCounts = scenes.Select(s => Math.Max(1, (int)Math.Round(s.Duration * fps))).ToArray();
         var totalFrames = frameCounts.Sum();
 
-        using var process = StartFfmpeg(video.Format, musicPath, voicePath, outputPath, musicVolume, voiceVolume, fps);
+        using var process = StartFfmpeg(video.Format, musicPath, voicePath, outputPath, musicVolume, voiceVolume, fps, encoder ?? VideoEncoders.Processor);
         var errors = new Queue<string>();
         process.ErrorDataReceived += (_, e) =>
         {
@@ -91,7 +92,7 @@ public static class VideoExporter
     }
 
     private static Process StartFfmpeg(VideoFormat format, string? musicPath, string? voicePath, string outputPath,
-        double musicVolume, double voiceVolume, int fps)
+        double musicVolume, double voiceVolume, int fps, VideoEncoder encoder)
     {
         var start = new ProcessStartInfo(FindFfmpeg())
         {
@@ -142,8 +143,7 @@ public static class VideoExporter
                 args.Add(arg);
         }
 
-        foreach (var arg in new[] { "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-                     "-movflags", "+faststart", outputPath })
+        foreach (var arg in encoder.Arguments.Concat(["-movflags", "+faststart", outputPath]))
             args.Add(arg);
 
         try

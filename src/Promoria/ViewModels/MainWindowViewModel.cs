@@ -54,6 +54,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Text = UiText.FromCode(_settings.Language);
         AttachProject(Project);
         ResetHistory();
+        SelectedTargetLength = TargetLengthOptions[1];
+
+        // Find out in the background whether the graphics card can export, so the first export does not wait.
+        _ = VideoEncoders.DetectAsync();
         _ = CheckForUpdates(silent: true);
     }
 
@@ -383,6 +387,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void OpenSettings(string? tab)
     {
         EditLanguage = Text;
+        EditUseGraphicsCard = _settings.UseGraphicsCard;
+        _ = ShowGraphicsCard();
         _editKeys = AiProvider.All.Where(p => p.IsCloud)
             .ToDictionary(p => p.Id, p => SettingsStore.Unprotect(_settings.ApiKeys.GetValueOrDefault(p.Id)));
         _editModels = new Dictionary<string, string>(_settings.ApiModels);
@@ -406,6 +412,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _settings.ApiKeys = _editKeys.Where(k => k.Value.Length > 0)
             .ToDictionary(k => k.Key, k => SettingsStore.Protect(k.Value));
         _settings.ApiModels = _editModels.Where(m => m.Value.Length > 0).ToDictionary(m => m.Key, m => m.Value);
+        _settings.UseGraphicsCard = EditUseGraphicsCard;
 
         // Setting Text saves the settings file too.
         if (EditLanguage != Text)
@@ -420,6 +427,47 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void CancelSettings() => IsSettingsOpen = false;
+
+    // ── Graphics card ──────────────────────────────────────────────────────
+
+    [ObservableProperty]
+    private bool _editUseGraphicsCard = true;
+
+    [ObservableProperty]
+    private string _graphicsCardText = "";
+
+    // Once the card fails on a video, the rest of this run uses the processor.
+    private bool _graphicsCardFailed;
+
+    private async Task ShowGraphicsCard()
+    {
+        GraphicsCardText = Text.GpuChecking;
+        var encoder = await VideoEncoders.DetectAsync();
+        GraphicsCardText = encoder is null ? Text.GpuNone : string.Format(Text.GpuDetectedFormat, encoder.Name);
+    }
+
+    // ── Length ─────────────────────────────────────────────────────────────
+
+    public IReadOnlyList<Option> TargetLengthOptions { get; } =
+        [new("15", "15 s"), new("30", "30 s"), new("45", "45 s"), new("60", "60 s"), new("90", "90 s")];
+
+    [ObservableProperty]
+    private Option? _selectedTargetLength;
+
+    /// <summary>Shares the chosen length between the scenes, giving each the time its text and zooms need.</summary>
+    [RelayCommand]
+    private void FitLength()
+    {
+        if (!HasScenes || SelectedTargetLength is not { } target)
+            return;
+
+        var seconds = double.Parse(target.Id);
+        var opening = VideoContent.From(Project).HasIntro ? VideoContent.IntroSeconds : 0;
+        var needed = DurationPlanner.Fit(Project.Scenes, seconds - opening) + opening;
+        Status = needed > seconds
+            ? string.Format(Text.FitTooShortFormat, seconds, Math.Ceiling(needed))
+            : string.Format(Text.FitDoneFormat, seconds);
+    }
 
     /// <summary>The shortcuts tab: keys and what they do, one per line of the localized text.</summary>
     public IReadOnlyList<Option> ShortcutList =>
@@ -1443,6 +1491,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         string? music = null;
         var makeMusic = MusicMaker();
         var fps = Project.Fps;
+        var encoder = _settings.UseGraphicsCard && !_graphicsCardFailed ? await VideoEncoders.DetectAsync() : null;
         var musicVolume = Project.MusicVolume / 100;
         var voiceVolume = Project.VoiceVolume / 100;
         var voiceEnabled = Project.VoiceEnabled;
@@ -1502,8 +1551,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             for (current = 0; current < formats.Count; current++)
             {
-                await VideoExporter.ExportAsync(video with { Format = formats[current] }, music, voicePath, outputs[current], progress,
-                    _busyCancel.Token, musicVolume, voiceVolume, fps);
+                try
+                {
+                    await VideoExporter.ExportAsync(video with { Format = formats[current] }, music, voicePath, outputs[current], progress,
+                        _busyCancel.Token, musicVolume, voiceVolume, fps, encoder);
+                }
+                catch (InvalidOperationException) when (encoder is not null)
+                {
+                    // Some cards or drivers refuse a size or a setting: the processor always works.
+                    _graphicsCardFailed = true;
+                    encoder = null;
+                    Status = Text.GpuFallback;
+                    await VideoExporter.ExportAsync(video with { Format = formats[current] }, music, voicePath, outputs[current], progress,
+                        _busyCancel.Token, musicVolume, voiceVolume, fps);
+                }
             }
 
             LastVideoPath = output;

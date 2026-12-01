@@ -47,6 +47,7 @@ animates every scene and exports the MP4. No video editor, no timeline.
 - 🔐 **Your keys stay safe**: API keys are stored encrypted for your Windows user.
 - ↩️ **Undo and redo** any change, **duplicate scenes** and **crop screenshots**.
 - 🐙 **Fill in from GitHub**: paste your repository's address and Promoria takes the name, description and logo.
+- ⚡ **Fast exports** with your graphics card (NVIDIA, AMD or Intel), and a **total length** you choose, shared out between the scenes.
 - ✅ **Review before exporting**: warnings for missing texts, blurry screenshots, videos too long for Shorts and more.
 - ⌨️ **Keyboard shortcuts**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E, Ctrl+Z, Ctrl+Y, Ctrl+D, Ctrl+Alt+P and Ctrl+Alt+R.
 - 🌍 **English and Spanish** interface, switchable from Settings.

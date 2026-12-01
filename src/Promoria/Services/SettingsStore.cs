@@ -17,6 +17,9 @@ public sealed class AppSettings
 
     /// <summary>Model chosen per cloud service. Missing means the service's default.</summary>
     public Dictionary<string, string> ApiModels { get; set; } = [];
+
+    /// <summary>Export with the graphics card's encoder when the PC has one that works.</summary>
+    public bool UseGraphicsCard { get; set; } = true;
 }
 
 /// <summary>

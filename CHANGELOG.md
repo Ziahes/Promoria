@@ -9,6 +9,18 @@ All notable changes to Promoria are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-01
+
+Faster exports and videos of the length you want.
+
+### Added
+
+- **Export with the graphics card**: Promoria finds out whether the PC's NVIDIA (NVENC), AMD (AMF) or Intel
+  (Quick Sync) encoder works and uses it, which is usually several times faster, above all at 60 fps. If the card
+  fails with a video, it is exported with the processor by itself. It can be turned off in Settings → General.
+- **Total length**: choose 15, 30, 45, 60 or 90 seconds and Promoria shares the time between the scenes, giving
+  each one at least the time to read its text and to zoom, and more to screenshots than to text-only scenes.
+
 ## [0.6.0] - 2026-12-01
 
 Tools to get every video right before it goes out.
@@ -161,6 +173,7 @@ Promoria's first release: turn a few screenshots of your app into a vertical pro
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.7.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.4.0

@@ -418,6 +418,15 @@
                 </StackPanel>
 
                 <StackPanel>
+                  <TextBlock Classes="label" Text="{Binding Text.TargetLength}" />
+                  <Grid ColumnDefinitions="*,8,Auto">
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TargetLengthOptions}" SelectedItem="{Binding SelectedTargetLength}" />
+                    <Button Grid.Column="2" Content="{Binding Text.FitLength}" Command="{Binding FitLengthCommand}" />
+                  </Grid>
+                  <TextBlock Classes="muted" Margin="0,6,0,0" Text="{Binding Text.FitLengthHelp}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel>
                   <TextBlock Classes="label" Text="{Binding Text.TextAnimation}" />
                   <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TextAnimationOptions}" SelectedItem="{Binding SelectedTextAnimation}" />
                 </StackPanel>
@@ -633,6 +642,11 @@
                   <TextBlock Classes="section" Margin="0,18,0,6" Text="{Binding Text.Language}" />
                   <TextBlock Classes="muted" Margin="0,0,0,8" Text="{Binding Text.LanguageHelp}" />
                   <ComboBox MinWidth="220" ItemsSource="{Binding Languages}" SelectedItem="{Binding EditLanguage}" />
+
+                  <TextBlock Classes="section" Margin="0,24,0,6" Text="{Binding Text.ExportSection}" />
+                  <ToggleSwitch IsChecked="{Binding EditUseGraphicsCard}" OnContent="{Binding Text.UseGraphicsCard}"
+                                OffContent="{Binding Text.UseGraphicsCard}" />
+                  <TextBlock Classes="muted" Margin="0,4,0,0" Text="{Binding GraphicsCardText}" TextWrapping="Wrap" />
                 </StackPanel>
               </ScrollViewer>
             </TabItem>

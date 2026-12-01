@@ -47,6 +47,7 @@ anima cada escena y exporta el MP4. Sin editor de vídeo ni línea de tiempo.
 - 🔐 **Tus claves, seguras**: las claves de API se guardan cifradas para tu usuario de Windows.
 - ↩️ **Deshacer y rehacer** cualquier cambio, **duplicar escenas** y **recortar capturas**.
 - 🐙 **Rellenar desde GitHub**: pega la dirección de tu repositorio y Promoria saca el nombre, la descripción y el logo.
+- ⚡ **Exportación rápida** con tu tarjeta gráfica (NVIDIA, AMD o Intel), y una **duración total** a tu elección, repartida entre las escenas.
 - ✅ **Revisión antes de exportar**: avisos de textos que faltan, capturas borrosas, vídeos demasiado largos para Shorts y más.
 - ⌨️ **Atajos de teclado**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E, Ctrl+Z, Ctrl+Y, Ctrl+D, Ctrl+Alt+P y Ctrl+Alt+R.
 - 🌍 **Interfaz en inglés y español**, cambiable desde Ajustes.
