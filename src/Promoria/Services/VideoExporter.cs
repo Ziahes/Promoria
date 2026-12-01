@@ -21,7 +21,6 @@ public static class VideoExporter
         string outputPath,
         IProgress<double> progress,
         CancellationToken cancellationToken,
-        bool loopMusic = true,
         double musicVolume = 1,
         double voiceVolume = 1,
         int fps = DefaultFps)
@@ -29,9 +28,8 @@ public static class VideoExporter
         var scenes = video.Scenes;
         var frameCounts = scenes.Select(s => Math.Max(1, (int)Math.Round(s.Duration * fps))).ToArray();
         var totalFrames = frameCounts.Sum();
-        var totalSeconds = totalFrames / (double)fps;
 
-        using var process = StartFfmpeg(video.Format, musicPath, voicePath, totalSeconds, outputPath, loopMusic, musicVolume, voiceVolume, fps);
+        using var process = StartFfmpeg(video.Format, musicPath, voicePath, outputPath, musicVolume, voiceVolume, fps);
         var errors = new Queue<string>();
         process.ErrorDataReceived += (_, e) =>
         {
@@ -92,7 +90,7 @@ public static class VideoExporter
         }
     }
 
-    private static Process StartFfmpeg(VideoFormat format, string? musicPath, string? voicePath, double totalSeconds, string outputPath, bool loopMusic,
+    private static Process StartFfmpeg(VideoFormat format, string? musicPath, string? voicePath, string outputPath,
         double musicVolume, double voiceVolume, int fps)
     {
         var start = new ProcessStartInfo(FindFfmpeg())
@@ -110,22 +108,11 @@ public static class VideoExporter
 
         var hasMusic = !string.IsNullOrEmpty(musicPath) && File.Exists(musicPath);
         var hasVoice = !string.IsNullOrEmpty(voicePath) && File.Exists(voicePath);
-        // Music made for this video already ends on its own (padded with silence so it never cuts the picture short);
-        // a file from the user loops and fades out.
-        var musicEnd = loopMusic
-            ? FormattableString.Invariant($"afade=t=out:st={Math.Max(0, totalSeconds - 1.5):0.###}:d=1.5")
-            : "apad";
-
-        // The voice track is padded with silence so the audio never ends before the picture.
+        // The music track is made to the video's length and already lowered under the voice. Both tracks are
+        // padded with silence so the audio never ends before the picture.
         string? audioGraph = null;
         if (hasMusic)
         {
-            if (loopMusic)
-            {
-                args.Add("-stream_loop");
-                args.Add("-1");
-            }
-
             args.Add("-i");
             args.Add(musicPath!);
         }
@@ -136,17 +123,12 @@ public static class VideoExporter
             args.Add(voicePath!);
         }
 
-        // Composed music arrives already lowered under the voice. A file from the user is lowered by FFmpeg
-        // whenever the voice speaks (side-chain), and comes back up in the pauses. Both then get the user's volumes;
-        // the limiter keeps loud settings from clipping.
-        var music = FormattableString.Invariant($"volume={musicVolume * (hasVoice && loopMusic ? 0.3 : 1):0.###}");
+        // The user's volumes, and a limiter so loud settings do not clip.
+        var music = FormattableString.Invariant($"volume={musicVolume:0.###}");
         var voice = FormattableString.Invariant($"volume={voiceVolume:0.###}");
+        const string musicEnd = "apad";
         const string limiter = "alimiter=limit=0.95:level=0";
-        if (hasMusic && hasVoice && loopMusic)
-            audioGraph = $"[1:a]{music},{musicEnd}[m0];[2:a]apad,asplit=2[v0][sc];" +
-                         "[m0][sc]sidechaincompress=threshold=0.03:ratio=1.8:attack=300:release=1500[m];" +
-                         $"[v0]{voice}[v];[m][v]amix=inputs=2:duration=first:normalize=0,{limiter}[a]";
-        else if (hasMusic && hasVoice)
+        if (hasMusic && hasVoice)
             audioGraph = $"[1:a]{music},{musicEnd}[m];[2:a]{voice},apad[v];[m][v]amix=inputs=2:duration=first:normalize=0,{limiter}[a]";
         else if (hasMusic)
             audioGraph = $"[1:a]{music},{musicEnd},{limiter}[a]";

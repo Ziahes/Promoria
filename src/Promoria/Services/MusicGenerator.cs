@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 
 namespace Promoria.Services;
@@ -38,6 +39,80 @@ public static class MusicGenerator
         lock (CacheLock)
             _last = (key, pcm);
         return pcm;
+    }
+
+    private static (string Key, byte[] Pcm)? _lastFile;
+
+    /// <summary>
+    /// The user's own music file as a track of exactly <paramref name="seconds"/>, in the same format as composed
+    /// music: repeated if it is shorter, faded out at the end, and brought to the same loudness.
+    /// </summary>
+    public static byte[] LoadFile(string path, double seconds)
+    {
+        var key = $"{path}|{File.GetLastWriteTimeUtc(path).Ticks}|{seconds.ToString("0.###", CultureInfo.InvariantCulture)}";
+        lock (CacheLock)
+        {
+            if (_lastFile is { } last && last.Key == key)
+                return last.Pcm;
+        }
+
+        var decoded = Decode(path);
+        var frames = (int)(seconds * SampleRate);
+        var source = decoded.Length / 4;
+        var pcm = new byte[frames * 4];
+        if (source > 0)
+        {
+            for (var i = 0; i < frames; i++)
+                Buffer.BlockCopy(decoded, i % source * 4, pcm, i * 4, 4);
+        }
+
+        // Level it like the composed music, so the volume control means the same for both.
+        double sum = 0;
+        for (var i = 0; i + 1 < pcm.Length; i += 2)
+        {
+            double v = BitConverter.ToInt16(pcm, i) / 32768.0;
+            sum += v * v;
+        }
+
+        var rms = Math.Sqrt(sum / Math.Max(1, pcm.Length / 2));
+        var gain = rms > 0.001 ? Math.Min(3, 0.16 / rms) : 1;
+        var fadeOut = (int)(1.5 * SampleRate);
+        for (var i = 0; i < frames; i++)
+        {
+            var fade = Math.Min(1, (frames - i) / (double)fadeOut);
+            for (var c = 0; c < 2; c++)
+            {
+                var offset = i * 4 + c * 2;
+                var value = (int)Math.Clamp(BitConverter.ToInt16(pcm, offset) * gain * fade, short.MinValue, short.MaxValue);
+                pcm[offset] = (byte)value;
+                pcm[offset + 1] = (byte)(value >> 8);
+            }
+        }
+
+        lock (CacheLock)
+            _lastFile = (key, pcm);
+        return pcm;
+    }
+
+    /// <summary>Any audio file FFmpeg can read, as 16-bit stereo at 48 kHz.</summary>
+    private static byte[] Decode(string path)
+    {
+        var start = new ProcessStartInfo(VideoExporter.FindFfmpeg())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        foreach (var argument in new[] { "-hide_banner", "-v", "error", "-nostdin", "-i", path, "-vn", "-f", "s16le", "-ac", "2", "-ar", $"{SampleRate}", "-" })
+            start.ArgumentList.Add(argument);
+
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("FFmpeg did not start");
+        process.StandardError.ReadToEndAsync();
+        using var output = new MemoryStream();
+        process.StandardOutput.BaseStream.CopyTo(output);
+        process.WaitForExit();
+        return output.ToArray();
     }
 
     public static void WriteWav(string path, byte[] pcm)

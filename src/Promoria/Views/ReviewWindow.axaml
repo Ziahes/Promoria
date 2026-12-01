@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:System"
+        x:Class="Promoria.Views.ReviewWindow"
+        Width="520" SizeToContent="Height" MaxHeight="620" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://Promoria/Assets/promoria.ico"
+        Background="#121018">
+  <StackPanel Margin="24" Spacing="16">
+    <TextBlock x:Name="IntroText" FontSize="15" FontWeight="SemiBold" Foreground="#F1EEF8" TextWrapping="Wrap" />
+    <ScrollViewer MaxHeight="400">
+      <ItemsControl x:Name="IssueList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="sys:String">
+            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+              <TextBlock Text="•" Foreground="#A78BFA" Margin="0,0,10,0" />
+              <TextBlock Grid.Column="1" Text="{Binding}" Foreground="#C9C2DA" TextWrapping="Wrap" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="ExportButton" Click="OnExport" />
+      <Button x:Name="BackButton" Classes="accent" Click="OnBack" />
+    </StackPanel>
+  </StackPanel>
+</Window>

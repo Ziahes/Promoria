@@ -171,6 +171,32 @@ public static class WindowCapture
     }
 
     /// <summary>
+    /// Saves the part of an image given as fractions of its size as a new PNG next to the captures, and returns its
+    /// path. The original file is not changed.
+    /// </summary>
+    public static string Crop(string path, double x, double y, double width, double height)
+    {
+        using var original = SKBitmap.Decode(path) ?? throw new InvalidOperationException("The image could not be read");
+        var area = SKRectI.Create(
+            (int)(x * original.Width), (int)(y * original.Height),
+            Math.Max(1, (int)(width * original.Width)), Math.Max(1, (int)(height * original.Height)));
+        area.Intersect(SKRectI.Create(0, 0, original.Width, original.Height));
+
+        using var part = new SKBitmap();
+        if (!original.ExtractSubset(part, area))
+            throw new InvalidOperationException("The image could not be cropped");
+
+        Directory.CreateDirectory(CaptureFolder);
+        var name = Path.GetFileNameWithoutExtension(path);
+        var cropped = Path.Combine(CaptureFolder, $"{name}-crop-{DateTime.Now:yyyyMMdd-HHmmss}.png");
+        using var image = SKImage.FromBitmap(part);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var file = File.Create(cropped);
+        data.SaveTo(file);
+        return cropped;
+    }
+
+    /// <summary>
     /// Where the window is on the screen, in pixels, without the invisible resize border; null if it has no size.
     /// A minimized window is brought back first.
     /// </summary>

@@ -31,8 +31,12 @@ public partial class MainWindow : Window
         base.OnDataContextChanged(e);
 
         if (DataContext is MainWindowViewModel viewModel)
+        {
             viewModel.AskSaveChanges = async () =>
                 await new UnsavedWindow(viewModel.Text).ShowDialog<UnsavedChoice?>(this) ?? UnsavedChoice.Cancel;
+            viewModel.ConfirmReview = async issues =>
+                await new ReviewWindow(issues, viewModel.Text).ShowDialog<bool?>(this) ?? false;
+        }
     }
 
     protected override async void OnClosing(WindowClosingEventArgs e)
@@ -252,6 +256,15 @@ public partial class MainWindow : Window
         WindowState = WindowState.Normal;
         Activate();
         viewModel.Status = string.Format(viewModel.Text.CaptureModeDoneFormat, _captured);
+    }
+
+    private async void OnCropSelected(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel { SelectedScene: { CanCrop: true, ImagePath: { } path } scene } viewModel)
+            return;
+
+        if (await new CropWindow(path, viewModel.Text).ShowDialog<FocusArea?>(this) is { } keep)
+            viewModel.CropScene(scene, keep);
     }
 
     private async void OnEditSelectedFocus(object? sender, RoutedEventArgs e)

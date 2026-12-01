@@ -65,6 +65,10 @@ public sealed partial class Scene : ObservableObject
     [JsonIgnore]
     public bool HasImage => Thumbnail is not null;
 
+    /// <summary>Screenshots can be cropped; clips cannot.</summary>
+    [JsonIgnore]
+    public bool CanCrop => HasImage && !IsVideo;
+
     /// <summary>The scene shows a video clip instead of a screenshot.</summary>
     [JsonIgnore]
     public bool IsVideo => Services.VideoClips.IsVideo(ImagePath);
@@ -84,6 +88,7 @@ public sealed partial class Scene : ObservableObject
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(HasImage));
         OnPropertyChanged(nameof(IsVideo));
+        OnPropertyChanged(nameof(CanCrop));
         OnPropertyChanged(nameof(IsTextOnly));
         old?.Dispose();
     }

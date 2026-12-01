@@ -45,8 +45,10 @@ animates every scene and exports the MP4. No video editor, no timeline.
 - 💾 **Projects**: save everything in a `.promoria` file, next to your images, and export a new video when your app changes. Promoria warns you before losing unsaved changes.
 - ⬆️ **Updates from the app**: check for a new version and install it without leaving Promoria.
 - 🔐 **Your keys stay safe**: API keys are stored encrypted for your Windows user.
-- ↩️ **Undo and redo** any change.
-- ⌨️ **Keyboard shortcuts**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E, Ctrl+Z, Ctrl+Y, Ctrl+Alt+P and Ctrl+Alt+R.
+- ↩️ **Undo and redo** any change, **duplicate scenes** and **crop screenshots**.
+- 🐙 **Fill in from GitHub**: paste your repository's address and Promoria takes the name, description and logo.
+- ✅ **Review before exporting**: warnings for missing texts, blurry screenshots, videos too long for Shorts and more.
+- ⌨️ **Keyboard shortcuts**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E, Ctrl+Z, Ctrl+Y, Ctrl+D, Ctrl+Alt+P and Ctrl+Alt+R.
 - 🌍 **English and Spanish** interface, switchable from Settings.
 - 🌙 **Clean dark interface**, built with Avalonia.
 
@@ -62,7 +64,7 @@ Requires Windows 10 or 11 (64-bit). The local AI works on any modern CPU; 8 GB o
 
 ## 🚀 How it works
 
-1. **Your app**: name, logo and a short description of what it does.
+1. **Your app**: name, logo and a short description of what it does, or fill them in from its GitHub repository.
 2. **Scenes**: add screenshots or clips, or capture a window. Optionally, mark focus areas and write a note about what each screen shows.
 3. **Texts with AI**: press *Write texts with AI*. Edit anything you like.
 4. **Export video**: choose where to save the MP4 and post it.
@@ -118,7 +120,8 @@ Promoria/
 - Settings: `%APPDATA%\Promoria\settings.json` (language, AI service and your encrypted API keys).
 - Brand templates: `%APPDATA%\Promoria\templates.json`.
 - Local AI and voice models: `%LOCALAPPDATA%\Promoria\models\`.
-- Window captures: `Pictures\Promoria\`.
+- Window captures, clips and cropped screenshots: `Pictures\Promoria\`.
+- Logos taken from GitHub: `%LOCALAPPDATA%\Promoria\logos\`.
 
 Your projects and videos are saved wherever you choose.
 

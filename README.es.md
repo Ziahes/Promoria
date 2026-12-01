@@ -45,8 +45,10 @@ anima cada escena y exporta el MP4. Sin editor de vídeo ni línea de tiempo.
 - 💾 **Proyectos**: guárdalo todo en un archivo `.promoria`, junto a tus imágenes, y exporta un vídeo nuevo cuando tu app cambie. Promoria avisa antes de perder cambios sin guardar.
 - ⬆️ **Actualizaciones desde la app**: busca una versión nueva e instálala sin salir de Promoria.
 - 🔐 **Tus claves, seguras**: las claves de API se guardan cifradas para tu usuario de Windows.
-- ↩️ **Deshacer y rehacer** cualquier cambio.
-- ⌨️ **Atajos de teclado**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E, Ctrl+Z, Ctrl+Y, Ctrl+Alt+P y Ctrl+Alt+R.
+- ↩️ **Deshacer y rehacer** cualquier cambio, **duplicar escenas** y **recortar capturas**.
+- 🐙 **Rellenar desde GitHub**: pega la dirección de tu repositorio y Promoria saca el nombre, la descripción y el logo.
+- ✅ **Revisión antes de exportar**: avisos de textos que faltan, capturas borrosas, vídeos demasiado largos para Shorts y más.
+- ⌨️ **Atajos de teclado**: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+E, Ctrl+Z, Ctrl+Y, Ctrl+D, Ctrl+Alt+P y Ctrl+Alt+R.
 - 🌍 **Interfaz en inglés y español**, cambiable desde Ajustes.
 - 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.
 
@@ -62,7 +64,7 @@ Necesita Windows 10 u 11 (64 bits). La IA local funciona en cualquier procesador
 
 ## 🚀 Cómo funciona
 
-1. **Tu app**: nombre, logo y una descripción corta de lo que hace.
+1. **Tu app**: nombre, logo y una descripción corta de lo que hace, o tráelos de su repositorio de GitHub.
 2. **Escenas**: añade capturas o clips, o captura una ventana. Si quieres, marca zonas de enfoque y escribe una nota sobre lo que se ve en cada pantalla.
 3. **Textos con IA**: pulsa *Escribir textos con IA*. Edita lo que quieras.
 4. **Exportar vídeo**: elige dónde guardar el MP4 y publícalo.
@@ -118,7 +120,8 @@ Promoria/
 - Ajustes: `%APPDATA%\Promoria\settings.json` (idioma, servicio de IA y tus claves de API cifradas).
 - Plantillas de marca: `%APPDATA%\Promoria\templates.json`.
 - Modelos de IA y de voz: `%LOCALAPPDATA%\Promoria\models\`.
-- Capturas de ventanas: `Imágenes\Promoria\`.
+- Capturas de ventanas, clips y recortes: `Imágenes\Promoria\`.
+- Logos traídos de GitHub: `%LOCALAPPDATA%\Promoria\logos\`.
 
 Tus proyectos y vídeos se guardan donde tú elijas.
 

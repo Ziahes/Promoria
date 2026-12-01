@@ -9,6 +9,28 @@ All notable changes to Promoria are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-01
+
+Tools to get every video right before it goes out.
+
+### Added
+
+- **Fill in from GitHub**: paste your repository's address in Link and Promoria fills in the app's name,
+  description and link, finds the logo among the repository's images and takes its colour.
+- **Review before exporting**: Promoria warns about scenes without text or with too much to read, screenshots
+  that will look blurry, vertical or square videos longer than 3 minutes (no longer Shorts on YouTube), and a
+  missing name, logo or closing link. You can keep editing or export anyway.
+- **Duplicate scene** with its button or Ctrl+D, to show the same screen with another text or zoom.
+- **Crop screenshots**: keep only the part you want. The crop is saved as a new image and the focus areas move
+  with it.
+
+### Changed
+
+- **Your own music file now plays in the preview**, and sounds the same as in the exported video: it repeats if
+  it is shorter than the video, fades out at the end, is levelled like the composed music and goes down while
+  the voice speaks.
+- The buttons to change the image, crop it and set the focus areas fit on two rows.
+
 ## [0.5.0] - 2026-11-30
 
 Video clips, a camera that tours your screens and more movement everywhere.
@@ -139,6 +161,7 @@ Promoria's first release: turn a few screenshots of your app into a vertical pro
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.6.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Ziahes/Promoria/releases/tag/v0.3.0

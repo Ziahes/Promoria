@@ -112,6 +112,7 @@
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveProjectCommand}" />
     <KeyBinding Gesture="Ctrl+E" Command="{Binding ExportCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+D" Command="{Binding DuplicateSceneCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Escape" Command="{Binding CancelSettingsCommand}" />
@@ -259,14 +260,18 @@
                         </Panel>
                       </Border>
 
-                      <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                         <TextBlock Text="⠿" FontSize="16" Foreground="#8C849F" Cursor="SizeAll" Background="Transparent"
                                    Padding="2,0,6,0" VerticalAlignment="Center"
                                    ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.DragToReorder}"
                                    PointerPressed="OnSceneDragStart" />
                         <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="12" TextTrimming="CharacterEllipsis"
                                    VerticalAlignment="Center" Foreground="#D9D3E8" />
-                        <Button Grid.Column="2" Classes="tiny" Content="✕"
+                        <Button Grid.Column="2" Classes="tiny" Content="⧉" IsVisible="{Binding !IsOutro}"
+                                ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.Duplicate}"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DuplicateSceneCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Grid.Column="3" Classes="tiny" Content="✕"
                                 ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Text.Remove}"
                                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveSceneCommand}"
                                 CommandParameter="{Binding}" />
@@ -347,10 +352,12 @@
                     <Border Height="170" CornerRadius="10" ClipToBounds="True" Background="#0F0D14">
                       <Image Source="{Binding SelectedScene.Thumbnail}" Stretch="Uniform" />
                     </Border>
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Content="{Binding Text.ChangeImage}"
+                            Command="{Binding ChooseSceneImageCommand}" CommandParameter="{Binding SelectedScene}" />
                     <Grid ColumnDefinitions="*,8,*">
                       <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                              Content="{Binding Text.ChangeImage}"
-                              Command="{Binding ChooseSceneImageCommand}" CommandParameter="{Binding SelectedScene}" />
+                              Content="{Binding Text.CropOk}" Click="OnCropSelected" IsEnabled="{Binding SelectedScene.CanCrop}" />
                       <Button Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                               Click="OnEditSelectedFocus" IsEnabled="{Binding SelectedScene.HasImage}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -561,6 +568,9 @@
                 <StackPanel>
                   <TextBlock Classes="label" Text="{Binding Text.Link}" />
                   <TextBox Text="{Binding Project.Link}" Watermark="{Binding Text.LinkHint}" />
+                  <Button Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                          Content="{Binding Text.FillFromGitHub}" Command="{Binding FillFromGitHubCommand}" />
+                  <TextBlock Classes="muted" Margin="0,6,0,0" Text="{Binding Text.GitHubHelp}" TextWrapping="Wrap" />
                 </StackPanel>
 
                 <StackPanel>

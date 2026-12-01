@@ -55,6 +55,30 @@ public sealed class UiText
     public required string FocusHelp { get; init; }
     public required string FocusOk { get; init; }
     public required string FocusClear { get; init; }
+    public required string FillFromGitHub { get; init; }
+    public required string GitHubHelp { get; init; }
+    public required string GitHubReading { get; init; }
+    public required string GitHubDoneFormat { get; init; }
+    public required string GitHubDoneNoLogoFormat { get; init; }
+    public required string GitHubNotFound { get; init; }
+    public required string GitHubFailedFormat { get; init; }
+    public required string GitHubNeedLink { get; init; }
+    public required string ReviewTitle { get; init; }
+    public required string ReviewIntro { get; init; }
+    public required string ReviewBack { get; init; }
+    public required string ReviewExportAnyway { get; init; }
+    public required string ReviewNoTextFormat { get; init; }
+    public required string ReviewTooMuchTextFormat { get; init; }
+    public required string ReviewBlurryFormat { get; init; }
+    public required string ReviewTooLongFormat { get; init; }
+    public required string ReviewNoName { get; init; }
+    public required string ReviewNoLogo { get; init; }
+    public required string ReviewNoLink { get; init; }
+    public required string CropTitle { get; init; }
+    public required string CropHelp { get; init; }
+    public required string CropOk { get; init; }
+    public required string CropFailedFormat { get; init; }
+    public required string Duplicate { get; init; }
     public required string ImageOrClipFileType { get; init; }
     public required string ClipFileType { get; init; }
     public required string RecordingClip { get; init; }
@@ -274,6 +298,30 @@ public sealed class UiText
         FocusHelp = "Drag over the parts of the screenshot that matter, up to three. The video shows the whole screenshot first, zooms into area 1 and then travels to the next ones in order.",
         FocusOk = "Save",
         FocusClear = "No focus",
+        FillFromGitHub = "Fill in from GitHub",
+        GitHubHelp = "Paste your repository's address in Link and Promoria fills in the name, description and logo.",
+        GitHubReading = "Reading the repository…",
+        GitHubDoneFormat = "Filled in from {0}.",
+        GitHubDoneNoLogoFormat = "Filled in from {0}. No logo was found in the repository: choose one yourself.",
+        GitHubNotFound = "That repository was not found. Is it public?",
+        GitHubFailedFormat = "Could not read GitHub: {0}",
+        GitHubNeedLink = "First paste the address of a GitHub repository in Link.",
+        ReviewTitle = "Before exporting",
+        ReviewIntro = "Promoria found a few things you may want to fix:",
+        ReviewBack = "Keep editing",
+        ReviewExportAnyway = "Export anyway",
+        ReviewNoTextFormat = "Scenes without text: {0}.",
+        ReviewTooMuchTextFormat = "Scene {0}: too much text to read in {1} s. Give it more time or shorten it.",
+        ReviewBlurryFormat = "Scene {0}: the screenshot is small for how big it is shown and will look blurry. Use a larger capture or a larger focus area.",
+        ReviewTooLongFormat = "The video lasts {0} s: on YouTube, vertical and square videos longer than 3 minutes are not shown as Shorts.",
+        ReviewNoName = "The app has no name (App tab).",
+        ReviewNoLogo = "There is no logo: with your app's logo the video looks more professional (App tab).",
+        ReviewNoLink = "The closing scene has no link: add where to get the app (App tab).",
+        CropTitle = "Crop screenshot",
+        CropHelp = "Drag over the part of the screenshot you want to keep. Promoria saves it as a new image; the original file is not changed.",
+        CropOk = "Crop",
+        CropFailedFormat = "Could not crop the screenshot: {0}",
+        Duplicate = "Duplicate (Ctrl+D)",
         ImageOrClipFileType = "Screenshots and clips",
         ClipFileType = "Video clips",
         RecordingClip = "Recording a clip… Press Ctrl+Alt+R again to stop (60 s at most).",
@@ -385,7 +433,7 @@ public sealed class UiText
         LanguageHelp = "Language of Promoria's menus and buttons. The language of each video is chosen in its App tab.",
         AiHelp = "Who writes the texts of your videos.",
         ShortcutsIntro = "Keyboard shortcuts to work faster.",
-        ShortcutsHelp = "Ctrl + N\tNew project\nCtrl + O\tOpen project\nCtrl + S\tSave project\nCtrl + E\tExport video\nCtrl + Z\tUndo\nCtrl + Y\tRedo\nCtrl + Alt + P\tCapture the window in front (capture mode, works in any app)\nCtrl + Alt + R\tRecord a clip of the window in front (capture mode)",
+        ShortcutsHelp = "Ctrl + N\tNew project\nCtrl + O\tOpen project\nCtrl + S\tSave project\nCtrl + E\tExport video\nCtrl + Z\tUndo\nCtrl + Y\tRedo\nCtrl + D\tDuplicate the selected scene\nCtrl + Alt + P\tCapture the window in front (capture mode, works in any app)\nCtrl + Alt + R\tRecord a clip of the window in front (capture mode)",
         AboutDescription = "Turn screenshots of your app into promo videos for TikTok, Reels, Shorts and YouTube, with the texts written by AI.",
         OpenGitHub = "GitHub",
         SupportKofi = "Support on Ko-fi",
@@ -492,6 +540,30 @@ public sealed class UiText
         FocusHelp = "Arrastra sobre las partes importantes de la captura, hasta tres. El vídeo muestra primero la captura entera, hace zoom a la zona 1 y luego viaja a las siguientes en orden.",
         FocusOk = "Guardar",
         FocusClear = "Sin enfoque",
+        FillFromGitHub = "Rellenar desde GitHub",
+        GitHubHelp = "Pega la dirección de tu repositorio en Enlace y Promoria rellena el nombre, la descripción y el logo.",
+        GitHubReading = "Leyendo el repositorio…",
+        GitHubDoneFormat = "Datos traídos de {0}.",
+        GitHubDoneNoLogoFormat = "Datos traídos de {0}. No encontré un logo en el repositorio: elígelo tú.",
+        GitHubNotFound = "No se encontró ese repositorio. ¿Es público?",
+        GitHubFailedFormat = "No se pudo leer GitHub: {0}",
+        GitHubNeedLink = "Primero pega en Enlace la dirección de un repositorio de GitHub.",
+        ReviewTitle = "Antes de exportar",
+        ReviewIntro = "Promoria ha encontrado algunas cosas que quizás quieras arreglar:",
+        ReviewBack = "Seguir editando",
+        ReviewExportAnyway = "Exportar igualmente",
+        ReviewNoTextFormat = "Escenas sin texto: {0}.",
+        ReviewTooMuchTextFormat = "Escena {0}: demasiado texto para leerlo en {1} s. Dale más tiempo o acórtalo.",
+        ReviewBlurryFormat = "Escena {0}: la captura es pequeña para lo grande que se muestra y se verá borrosa. Usa una captura más grande o una zona de enfoque más amplia.",
+        ReviewTooLongFormat = "El vídeo dura {0} s: en YouTube, los vídeos verticales y cuadrados de más de 3 minutos no se muestran como Shorts.",
+        ReviewNoName = "La app no tiene nombre (pestaña App).",
+        ReviewNoLogo = "No hay logo: con el logo de tu app el vídeo se ve más profesional (pestaña App).",
+        ReviewNoLink = "La escena final no tiene enlace: añade dónde conseguir la app (pestaña App).",
+        CropTitle = "Recortar captura",
+        CropHelp = "Arrastra sobre la parte de la captura que quieres conservar. Promoria la guarda como una imagen nueva; el archivo original no cambia.",
+        CropOk = "Recortar",
+        CropFailedFormat = "No se pudo recortar la captura: {0}",
+        Duplicate = "Duplicar (Ctrl+D)",
         ImageOrClipFileType = "Capturas y clips",
         ClipFileType = "Clips de vídeo",
         RecordingClip = "Grabando un clip… Pulsa Ctrl+Alt+R otra vez para parar (60 s como máximo).",
@@ -603,7 +675,7 @@ public sealed class UiText
         LanguageHelp = "Idioma de los menús y botones de Promoria. El idioma de cada vídeo se elige en su pestaña App.",
         AiHelp = "Quién escribe los textos de tus vídeos.",
         ShortcutsIntro = "Atajos de teclado para trabajar más rápido.",
-        ShortcutsHelp = "Ctrl + N\tNuevo proyecto\nCtrl + O\tAbrir proyecto\nCtrl + S\tGuardar proyecto\nCtrl + E\tExportar vídeo\nCtrl + Z\tDeshacer\nCtrl + Y\tRehacer\nCtrl + Alt + P\tCapturar la ventana que tengas delante (modo captura, funciona en cualquier app)\nCtrl + Alt + R\tGrabar un clip de la ventana que tengas delante (modo captura)",
+        ShortcutsHelp = "Ctrl + N\tNuevo proyecto\nCtrl + O\tAbrir proyecto\nCtrl + S\tGuardar proyecto\nCtrl + E\tExportar vídeo\nCtrl + Z\tDeshacer\nCtrl + Y\tRehacer\nCtrl + D\tDuplicar la escena seleccionada\nCtrl + Alt + P\tCapturar la ventana que tengas delante (modo captura, funciona en cualquier app)\nCtrl + Alt + R\tGrabar un clip de la ventana que tengas delante (modo captura)",
         AboutDescription = "Convierte capturas de tu app en vídeos promocionales para TikTok, Reels, Shorts y YouTube, con los textos escritos por IA.",
         OpenGitHub = "GitHub",
         SupportKofi = "Apoyar en Ko-fi",

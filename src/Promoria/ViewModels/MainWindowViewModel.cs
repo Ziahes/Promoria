@@ -253,6 +253,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Asks the user what to do with unsaved changes. Set by the window.</summary>
     public Func<Task<UnsavedChoice>>? AskSaveChanges { get; set; }
 
+    /// <summary>Shows what the review before exporting found; true means export anyway.</summary>
+    public Func<IReadOnlyList<string>, Task<bool>>? ConfirmReview { get; set; }
+
     [ObservableProperty]
     private Scene? _selectedScene;
 
@@ -913,6 +916,59 @@ public sealed partial class MainWindowViewModel : ObservableObject
             Project.AccentColor = color;
     }
 
+    /// <summary>Takes the name, description, address and logo from the GitHub repository in the link field.</summary>
+    [RelayCommand]
+    private async Task FillFromGitHub()
+    {
+        if (GitHubImport.Parse(Project.Link) is not { } repository)
+        {
+            Status = Text.GitHubNeedLink;
+            return;
+        }
+
+        var (owner, repo) = repository;
+
+        if (IsBusy)
+            return;
+
+        _busyCancel = new CancellationTokenSource();
+        IsBusy = true;
+        IsBusyIndeterminate = true;
+        Status = Text.GitHubReading;
+        try
+        {
+            var info = await GitHubImport.FetchAsync(owner, repo, _busyCancel.Token);
+            Project.AppName = info.Name;
+            Project.Link = info.Url;
+            if (info.Description.Length > 0)
+                Project.Description = info.Description;
+            if (info.LogoPath is { } logo)
+            {
+                Project.LogoPath = logo;
+                if (ColorExtractor.FromImage(logo) is { } color)
+                    Project.AccentColor = color;
+            }
+
+            Status = string.Format(info.LogoPath is null ? Text.GitHubDoneNoLogoFormat : Text.GitHubDoneFormat, $"{owner}/{repo}");
+        }
+        catch (OperationCanceledException)
+        {
+            Status = Text.Canceled;
+        }
+        catch (RepositoryNotFoundException)
+        {
+            Status = Text.GitHubNotFound;
+        }
+        catch (Exception ex)
+        {
+            Status = string.Format(Text.GitHubFailedFormat, ex.Message);
+        }
+        finally
+        {
+            EndBusy();
+        }
+    }
+
     [RelayCommand]
     private async Task ChooseMusic()
     {
@@ -1029,6 +1085,59 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SelectedScene = scene;
     }
 
+    /// <summary>A copy of the scene right after it, to show the same screen with another text or zoom.</summary>
+    [RelayCommand]
+    private void DuplicateScene(Scene? scene)
+    {
+        scene ??= SelectedScene;
+        if (scene is null || scene.IsOutro)
+            return;
+
+        var copy = new Scene
+        {
+            ImagePath = scene.ImagePath,
+            Text = scene.Text,
+            Note = scene.Note,
+            Duration = scene.Duration,
+            FocusAreas = [.. scene.FocusAreas],
+        };
+        Project.Scenes.Insert(Project.Scenes.IndexOf(scene) + 1, copy);
+        SelectedScene = copy;
+    }
+
+    /// <summary>
+    /// Replaces the scene's screenshot with the part the user kept. The focus areas move with the picture;
+    /// those that were cut off are dropped.
+    /// </summary>
+    public void CropScene(Scene scene, FocusArea keep)
+    {
+        if (scene.ImagePath is not { } path)
+            return;
+
+        try
+        {
+            var cropped = WindowCapture.Crop(path, keep.X, keep.Y, keep.Width, keep.Height);
+            var areas = new List<FocusArea>();
+            foreach (var area in scene.FocusAreas)
+            {
+                var left = Math.Max(0, (area.X - keep.X) / keep.Width);
+                var top = Math.Max(0, (area.Y - keep.Y) / keep.Height);
+                var right = Math.Min(1, (area.X + area.Width - keep.X) / keep.Width);
+                var bottom = Math.Min(1, (area.Y + area.Height - keep.Y) / keep.Height);
+                if (right - left >= 0.03 && bottom - top >= 0.03)
+                    areas.Add(new FocusArea(left, top, right - left, bottom - top));
+            }
+
+            scene.ImagePath = cropped;
+            scene.FocusAreas = areas;
+            RefreshPreview();
+        }
+        catch (Exception ex)
+        {
+            Status = string.Format(Text.CropFailedFormat, ex.Message);
+        }
+    }
+
     [RelayCommand]
     private void RemoveScene(Scene scene)
     {
@@ -1065,13 +1174,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         byte[]? voice = null;
         byte[]? music = null;
         var withVoice = Project.VoiceEnabled && VoiceId.Length > 0 && !NeedsVoiceDownload;
-        var withMusic = Project.IsMusicGenerated;
-        var musicStyle = Project.MusicStyle;
-        var musicSeed = Project.MusicSeed;
+        var makeMusic = MusicMaker();
+        var withMusic = makeMusic is not null;
         var musicGain = Project.MusicVolume / 100;
         var voiceGain = Project.VoiceVolume / 100;
 
-        // The preview plays the voice and the composed music too: it is the best way to check them before exporting.
+        // The preview plays the voice and the music too: it is the best way to check them before exporting.
         if (withVoice || withMusic)
         {
             IsPreparingAudio = true;
@@ -1083,12 +1191,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     (video, voice) = await VoiceOver.BuildTrackAsync(video, VoiceId, GeminiKey, CancellationToken.None);
                 if (withMusic)
                 {
-                    // The voice can make scenes longer, so the music is composed for the final lengths.
+                    // The voice can make scenes longer, so the music is made for the final lengths.
                     var durations = video.Scenes.Select(s => s.Duration).ToList();
                     var spoken = voice;
                     music = await Task.Run(() =>
                     {
-                        var composed = MusicGenerator.Compose(durations, musicStyle, musicSeed);
+                        var composed = makeMusic!(durations);
                         return spoken is null
                             ? MusicGenerator.ApplyGain(composed, musicGain)
                             : MusicGenerator.MixWithVoice(composed, spoken, musicGain, voiceGain);
@@ -1308,6 +1416,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        // Catch what usually goes wrong before spending minutes on the export.
+        var issues = ProjectReview.Check(Project, Text);
+        if (issues.Count > 0 && ConfirmReview is not null && !await ConfirmReview(issues))
+            return;
+
         var suggested = !string.IsNullOrWhiteSpace(Project.VideoName)
             ? Project.VideoName.Trim()
             : (string.IsNullOrWhiteSpace(Project.AppName) ? "Promo" : Project.AppName.Trim()) + " promo";
@@ -1327,13 +1440,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // Copy everything now: the user may keep editing while the video is built.
         var video = VideoContent.From(Project);
-        var music = Project.IsMusicFile ? Project.MusicPath : null;
-        var composeMusic = Project.IsMusicGenerated;
+        string? music = null;
+        var makeMusic = MusicMaker();
         var fps = Project.Fps;
         var musicVolume = Project.MusicVolume / 100;
         var voiceVolume = Project.VoiceVolume / 100;
-        var musicStyle = Project.MusicStyle;
-        var musicSeed = Project.MusicSeed;
         var voiceEnabled = Project.VoiceEnabled;
         var voiceId = VoiceId;
         var geminiKey = GeminiKey;
@@ -1374,7 +1485,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 (video, voiceTrack) = await VoiceOver.RecordAsync(video, voiceId, geminiKey, voicePath, _busyCancel.Token);
             }
 
-            if (composeMusic)
+            if (makeMusic is not null)
             {
                 Status = Text.ComposingMusic;
                 music = Path.Combine(Path.GetTempPath(), $"promoria-music-{Guid.NewGuid():N}.wav");
@@ -1383,16 +1494,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 var spoken = voiceTrack;
                 await Task.Run(() =>
                 {
-                    // Composed music is lowered under the voice here, exactly as the preview plays it.
-                    var composed = MusicGenerator.Compose(durations, musicStyle, musicSeed);
-                    MusicGenerator.WriteWav(musicPath, spoken is null ? composed : MusicGenerator.DuckUnderVoice(composed, spoken));
+                    // The music is lowered under the voice here, exactly as the preview plays it.
+                    var track = makeMusic(durations);
+                    MusicGenerator.WriteWav(musicPath, spoken is null ? track : MusicGenerator.DuckUnderVoice(track, spoken));
                 }, _busyCancel.Token);
             }
 
             for (current = 0; current < formats.Count; current++)
             {
                 await VideoExporter.ExportAsync(video with { Format = formats[current] }, music, voicePath, outputs[current], progress,
-                    _busyCancel.Token, loopMusic: !composeMusic, musicVolume, voiceVolume, fps);
+                    _busyCancel.Token, musicVolume, voiceVolume, fps);
             }
 
             LastVideoPath = output;
@@ -1420,11 +1531,27 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 try { File.Delete(voicePath); } catch { /* temp file: Windows cleans it up eventually */ }
             }
 
-            if (composeMusic && music is not null)
+            if (music is not null)
             {
                 try { File.Delete(music); } catch { /* temp file, as above */ }
             }
         }
+    }
+
+    /// <summary>
+    /// Makes the music track for given scene lengths, from the project's settings as they are now:
+    /// composed, or the user's own file; null when the video has no music.
+    /// </summary>
+    private Func<IReadOnlyList<double>, byte[]>? MusicMaker()
+    {
+        var style = Project.MusicStyle;
+        var seed = Project.MusicSeed;
+        var path = Project.MusicPath;
+        if (Project.IsMusicGenerated)
+            return durations => MusicGenerator.Compose(durations, style, seed);
+        if (Project.IsMusicFile && !string.IsNullOrEmpty(path) && File.Exists(path))
+            return durations => MusicGenerator.LoadFile(path, durations.Sum());
+        return null;
     }
 
     // ── Voice ──────────────────────────────────────────────────────────────
