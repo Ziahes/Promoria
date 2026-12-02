@@ -9,6 +9,9 @@
 <h1 align="center">PROMORIA</h1>
 <p align="center"><b>Promo videos for your apps, made on your desktop.</b><br/>Screenshots in, a vertical video for TikTok, Reels and Shorts out.</p>
 
+
+https://github.com/user-attachments/assets/60f1382c-b221-4bbb-b96c-82c5b9e4e803
+
 ---
 
 Promoria turns a few screenshots of your app into a **vertical promo video** ready to post on TikTok,
